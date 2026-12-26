@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aivatars: 3D characters for AI agents</title>
+<meta name="description" content="Open source 3D characters for AI agents. Pose them, change what they are made of, pull one of a billion, or have any AI write a new one.">
+<meta property="og:title" content="Give your agent a body">
+<meta property="og:description" content="Open source 3D characters that any AI can write and any app can run.">
+<meta property="og:image" content="https://aivatars.usaid.sh/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<section id="top"><div class="rays"></div><div id="wipe"></div>
+ <nav><b>Aivatars</b><a href="#cast">Cast</a><a href="#lab">Materials</a><a href="#numbers">Capsules</a><a href="#packs">Packs</a><a href="#make">Make one</a><a href="https://github.com/usaidbinshafqat/aivatars">GitHub</a></nav>
+ <div class="hero">
+  <div class="words"><h1>Give your agent a body</h1><p>One small file becomes a 3D character that waves, works, naps and holds things, in any app.</p>
+   <p id="about">A shaggy ice-blue yeti with a snack habit</p><div class="slide" id="poses" aria-label="Poses"></div></div>
+  <div class="stagebox"><div id="big">Boof</div><div class="disc"></div><div id="well"><img id="wait" src="posters/yeti.webp" alt="Boof the yeti waving"></div><div id="say">Loading my bones</div>
+   <button class="b arrow" id="prev" aria-label="Previous character">←</button><button class="b arrow" id="next" aria-label="Next character">→</button></div>
+ </div></section>
+
+<section id="cast" data-drip><div id="castgrid"><h2>Fifteen to start with. Tap one.</h2></div></section>
+
+<section id="job" data-drip><div class="in"><h2><span id="jobname">Boof</span> has a job to do</h2><p>Your agent sets one word, like “working”. The character does the acting, the same way on every screen.</p>
+ <div class="desk"><div class="lap"><div><i><u style="width:80%"></u><u></u><u style="width:65%"></u><u style="width:90%"></u></i><canvas id="lapc" width="420" height="420"></canvas></div></div>
+  <div class="phone"><div><span class="face"><ai-avatar id="worker" quality="0.7"></ai-avatar></span><div id="chat" aria-live="polite"></div></div></div>
+  <div class="watch"><div><canvas id="watchc" width="240" height="240"></canvas><span id="watcht">Ready</span></div></div></div>
+ <div class="row" id="beats"></div><div class="row" style="margin-top:22px"><button class="b sun" id="again">Give it another job</button></div></div></section>
+
+<section id="lab" data-drip><div class="in lab"><div class="blob"><b id="matname">Shag</b><ai-avatar id="blob" quality="0.8"></ai-avatar></div>
+ <div><h2>31 materials to touch</h2><p>Same shape, new skin. Every material is worked out by the renderer, so there are no texture files to load.</p>
+  <div id="mats"></div><div class="row dots" id="dots" aria-label="Colour"></div><div class="row" style="margin-top:18px"><button class="b go" id="mix">Mix me one</button><button class="b" id="matcopy">Copy spec</button></div></div></div></section>
+
+<section id="numbers" data-drip><div class="in gacha">
+ <div class="words2"><h2>A billion inside. Turn the knob.</h2>
+<svg id="machine" viewBox="0 0 400 520" role="img" aria-label="Capsule machine"><defs><clipPath id="dome"><path d="M48 300V170a152 152 0 0 1 304 0v130z"/></clipPath></defs>
+ <path d="M70 510h260l14-34H56z" fill="#1d1033"/><path d="M48 300V170a152 152 0 0 1 304 0v130z" fill="#c9f1ff"/><g clip-path="url(#dome)"><g id="balls"></g><path d="M78 190a122 122 0 0 1 60-108" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".85"/></g>
+ <path d="M48 300V170a152 152 0 0 1 304 0v130z" fill="none" stroke="#1d1033" stroke-width="7"/><rect x="34" y="290" width="332" height="190" rx="30" fill="#5a35d6" stroke="#1d1033" stroke-width="7"/><path d="M38 330q0-36 32-36h260q32 0 32 36z" fill="#7a57f0"/>
+ <path d="M168 14h64l10 22h-84z" fill="#ffd130" stroke="#1d1033" stroke-width="7" stroke-linejoin="round"/><g id="knob" role="button" tabindex="0" aria-label="Turn the knob"><circle cx="200" cy="402" r="58" fill="#ffd130" stroke="#1d1033" stroke-width="7"/><circle cx="200" cy="402" r="41" fill="#ffe58a"/><rect x="146" y="388" width="108" height="28" rx="14" fill="#1d1033"/></g>
+ <circle cx="76" cy="356" r="9" fill="#ffd130"/><circle cx="324" cy="356" r="9" fill="#ffd130"/><rect x="282" y="412" width="62" height="48" rx="14" fill="#1d1033"/><rect x="58" y="412" width="60" height="12" rx="6" fill="#1d1033"/></svg></div>
+ <div><div class="pull" id="pull"><ai-avatar id="prize" quality="0.8"></ai-avatar><div class="half t"></div><div class="half d"></div></div><div id="who2"></div>
+  <form class="row" id="numform" style="justify-content:center;margin-top:12px"><input id="num" inputmode="numeric" autocomplete="off" aria-label="Number from 1 to 1,000,000,000" value="8,675,309"><button class="b">Open this number</button></form><div class="slide" id="shelf" aria-label="Your pulls"></div>
+  <p>Every number from 1 to 1,000,000,000 is a different character, and the same number always gives you the same one.</p></div></div></section>
+
+<section id="packs" data-drip><div class="in"><h2>One theme in, a whole crew out</h2><p>Theme packs share colours, materials, a face style and one group pose. Models wrote these three through the same function you get.</p></div></section>
+<div id="packlist"></div>
+
+<section id="make" data-drip><div class="in"><h2>Now make yours</h2><div class="maker">
+ <form class="pane" id="oneform"><h3>One character</h3><label for="idea" style="margin-top:12px">What should it be?</label><textarea id="idea" rows="2" placeholder="A nervous toaster who keeps burning the toast"></textarea><div class="slide" data-for="idea"></div>
+  <button class="b go" type="button" id="copyprompt">Copy prompt for any AI</button><p class="tip">Paste it into Claude, ChatGPT, Gemini or whatever you use.</p>
+  <label for="answer">Paste its answer here</label><textarea id="answer" rows="3" spellcheck="false" placeholder="The whole reply is fine"></textarea><div class="row"><button class="b sun">Bring it to life</button><button class="b" type="button" id="fix" hidden>Copy fix request</button></div><div id="msg" role="status"></div></form>
+ <form class="pane" id="crewform"><h3>A matching crew</h3><label for="theme" style="margin-top:12px">Your theme</label><input id="theme" autocomplete="off" placeholder="Night train to Istanbul"><div class="slide" data-for="theme"></div>
+  <div class="row"><button class="b go" type="button" id="copycrew">Copy prompt for any AI</button><label class="how">How many <select id="count"><option selected>3</option><option>4</option><option>5</option></select></label></div><p class="tip">Three is the safest. Long answers can get cut off in a chat.</p>
+  <label for="crewanswer">Paste its answer here</label><textarea id="crewanswer" rows="3" spellcheck="false" placeholder="The whole reply is fine"></textarea><div class="row"><button class="b sun">Bring them to life</button><button class="b" type="button" id="crewfix" hidden>Copy fix request</button></div><div id="packmsg" role="status"></div></form></div>
+ <details id="specbox"><summary>Open the file behind the character on stage</summary><p style="margin:0 0 10px">This is all of it. Change anything and run it.</p><label for="spec">Character JSON</label><textarea id="spec" spellcheck="false"></textarea><div class="row" style="margin-bottom:16px"><button class="b go" id="render">Run it</button><button class="b" id="blank">Blank mold</button><button class="b" id="copyspec">Copy</button><button class="b" id="png">Save PNG</button><button class="b" id="sheet">Save pose sheet</button></div><p id="specmsg" role="status" style="margin:0 0 14px;white-space:pre-line"></p></details>
+</div></section>
+
+<section id="use" data-drip><div class="in"><h2>Put it in your app</h2><p>One renderer for web, React, iOS, macOS, Android and Windows. It installs straight from GitHub for now. The native views are new and have not been tried on devices yet.</p>
+ <div class="slide" id="tabs" role="tablist"></div><pre id="code"></pre><button class="b sun" id="copycode">Copy code</button></div></section>
+<footer><img src="posters/moon.webp" alt="" loading="lazy"><p>Aivatars. Open source, MIT licensed. <a href="https://github.com/usaidbinshafqat/aivatars">Get the code on GitHub</a></p></footer>
+<script type="module" src="page.js"></script></body></html>

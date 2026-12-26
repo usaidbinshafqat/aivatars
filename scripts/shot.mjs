@@ -1,0 +1,14 @@
+// node scripts/shot.mjs out.png cell cols "id:state,id:state"   (all = every character ready)
+import fs from 'node:fs'; import http from 'node:http'; import { chromium } from 'playwright-core';
+const [out, cell = 380, cols = 5, list = 'all', q = 1] = process.argv.slice(2), dir = process.env.SPECS ?? 'characters', specs = Object.fromEntries(fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), JSON.parse(fs.readFileSync(dir + '/' + f))]));
+const jobs = list === 'all' ? Object.keys(specs).filter((k) => k[0] !== '_').map((k) => [k, 'ready']) : list.split(',').flatMap((s) => { const [a, b = 'ready'] = s.split(':'); return a === '*' ? Object.keys(specs).map((k) => [k, b === 'own' ? 'own' : b]) : b === '*' ? ['ready', 'thinking', 'working', 'needsYou', 'done', 'error', 'sleeping', 'listening', 'own'].map((x) => [a, x]) : [[a, b]]; });
+const srv = http.createServer((r, s) => { if (r.url === '/') { s.setHeader('content-type', 'text/html'); return s.end('<canvas id=c></canvas>'); } s.setHeader('content-type', 'text/javascript'); s.end(fs.readFileSync('dist/aivatars.js')); }).listen(0); const port = srv.address().port;
+const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage();
+p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|Automatic fallback/.test(m.text()) && console.log(m.text().slice(0, 1500))); p.on('pageerror', (e) => console.log('PAGEERR', e.stack.slice(0, 600)));
+await p.goto(`http://localhost:${port}/`);
+const r = await p.evaluate(async ({ jobs, specs, cell, cols, q }) => {
+  const M = await import('/m.js'), st = M.getStage(), c = document.getElementById('c'); c.width = cell * cols; c.height = cell * Math.ceil(jobs.length / cols); const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); const log = []; let last, av;
+  for (let i = 0; i < jobs.length; i++) { const [id, s0] = jobs[i]; try { const t0 = performance.now(); if (last !== id) { av?.dispose(); av = new M.Avatar(specs[id] ??= M.fromSeed(id), { quality: q }); last = id; } const t1 = performance.now(), own = Object.keys(specs[id].states ?? {}).filter((k) => !M.STATES[k]); av.setState(s0 === 'own' ? own[0] : s0); av.settle(); const k = document.createElement('canvas'); k.width = k.height = cell; st.draw(av, k, { supersample: 1.5 }); x.drawImage(k, (i % cols) * cell, Math.floor(i / cols) * cell); log.push(`${id}:${s0} ${Math.round(t1 - t0)}/${Math.round(performance.now() - t1)}`); } catch (e) { log.push(id + ' FAIL ' + e.stack.slice(0, 400)); } }
+  return { log, url: c.toDataURL('image/jpeg', 0.92) };
+}, { jobs, specs, cell: +cell, cols: +cols, q: +q });
+fs.writeFileSync(out, Buffer.from(r.url.split(',')[1], 'base64')); console.log(r.log.join('  ')); await b.close(); srv.close();

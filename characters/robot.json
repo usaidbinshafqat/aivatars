@@ -1,0 +1,234 @@
+{
+ "id": "robot",
+ "name": "Rivet",
+ "about": "A brushed metal helper with a screen for a face",
+ "surface": "metal",
+ "body": [
+  {
+   "shape": "box",
+   "size": [0.6, 0.52, 0.44],
+   "at": [0, -0.24, 0],
+   "round": 0.13,
+   "color": "#e9833a"
+  },
+  {
+   "shape": "box",
+   "size": [0.34, 0.2, 0.06],
+   "at": [0, -0.24, 0.215],
+   "round": 0.025,
+   "color": "#3b424e",
+   "separate": true
+  },
+  {
+   "shape": "ball",
+   "size": [0.03, 0.03, 0.02],
+   "at": [-0.09, -0.24, 0.25],
+   "color": "#ff5a4e",
+   "blend": 0.001,
+   "surface": {
+    "type": "light",
+    "emit": 0.5
+   }
+  },
+  {
+   "shape": "ball",
+   "size": [0.03, 0.03, 0.02],
+   "at": [0, -0.24, 0.25],
+   "color": "#ffd166",
+   "blend": 0.001,
+   "surface": {
+    "type": "light",
+    "emit": 0.5
+   }
+  },
+  {
+   "shape": "ball",
+   "size": [0.03, 0.03, 0.02],
+   "at": [0.09, -0.24, 0.25],
+   "color": "#5ee0a0",
+   "blend": 0.001,
+   "surface": {
+    "type": "light",
+    "emit": 0.5
+   }
+  },
+  {
+   "shape": "cylinder",
+   "size": [0.12, 0.14],
+   "at": [0, 0.06, 0],
+   "color": "#3b424e",
+   "separate": true
+  },
+  {
+   "shape": "cylinder",
+   "size": [0.13, 0.08],
+   "at": [0.32, -0.1, 0],
+   "rot": [0, 0, 90],
+   "color": "#3b424e",
+   "separate": true,
+   "mirror": true
+  }
+ ],
+ "head": {
+  "at": [0, 0.08, 0],
+  "parts": [
+   {
+    "shape": "box",
+    "size": [0.86, 0.6, 0.54],
+    "at": [0, 0.42, 0],
+    "round": 0.17,
+    "color": "#dfe3e8"
+   },
+   {
+    "shape": "box",
+    "size": [0.7, 0.44, 0.08],
+    "at": [0, 0.42, 0.25],
+    "round": 0.036,
+    "color": "#11151c",
+    "surface": "gloss"
+   },
+   {
+    "shape": "cylinder",
+    "size": [0.11, 0.1],
+    "at": [0.45, 0.42, 0],
+    "rot": [0, 0, 90],
+    "color": "#e9833a",
+    "mirror": true,
+    "separate": true
+   },
+   {
+    "shape": "path",
+    "joint": "antenna",
+    "points": [
+     [0, 0.7, 0, 0.022],
+     [0, 0.92, 0, 0.018]
+    ],
+    "color": "#8b929e"
+   },
+   {
+    "shape": "ball",
+    "joint": "antenna",
+    "size": 0.062,
+    "at": [0, 0.96, 0],
+    "color": "#54f0e0",
+    "surface": {
+     "type": "light",
+     "emit": 0.6
+    }
+   }
+  ]
+ },
+ "joints": {
+  "antenna": {
+   "pivot": [0, 0.7, 0],
+   "sway": 5
+  }
+ },
+ "paint": [
+  {
+   "type": "speckle",
+   "on": "body",
+   "color": "#a5521d",
+   "scale": 16,
+   "amount": 0.25,
+   "strength": 0.4
+  }
+ ],
+ "face": {
+  "at": [0, 0.46],
+  "eyes": {
+   "style": "led",
+   "size": [0.05, 0.075],
+   "gap": 0.27,
+   "color": "#5cf5e4"
+  },
+  "mouth": {
+   "width": 0.085,
+   "y": -0.13,
+   "line": 0.012
+  },
+  "line": 0.014
+ },
+ "arms": {
+  "at": [0.36, -0.1, 0],
+  "length": 0.52,
+  "r": [0.062, 0.058, 0.058],
+  "hand": "grip",
+  "end": 0.085,
+  "surface": {
+   "type": "pleats",
+   "scale": 1
+  },
+  "color": "#4a515d",
+  "endSurface": "metal",
+  "endColor": "#dfe3e8"
+ },
+ "legs": {
+  "at": [0.16, -0.46, 0],
+  "length": 0.36,
+  "r": [0.07, 0.07],
+  "foot": "shoe",
+  "end": 0.1,
+  "surface": "pleats",
+  "color": "#4a515d",
+  "endSurface": "metal",
+  "endColor": "#e9833a"
+ },
+ "props": {
+  "battery": {
+   "on": "front",
+   "at": [0, 0.02, 0.06],
+   "surface": "vinyl",
+   "parts": [
+    {
+     "shape": "box",
+     "size": [0.26, 0.4, 0.14],
+     "round": 0.04,
+     "color": "#2c323c"
+    },
+    {
+     "shape": "box",
+     "size": [0.1, 0.05, 0.08],
+     "at": [0, 0.22, 0],
+     "round": 0.015,
+     "color": "#c9ced6",
+     "surface": "metal"
+    },
+    {
+     "shape": "bolt",
+     "size": [0.13, 0.24, 0.04],
+     "at": [0, 0, 0.08],
+     "color": "#a6ff5c",
+     "surface": {
+      "type": "light",
+      "emit": 0.5
+     }
+    }
+   ]
+  }
+ },
+ "states": {
+  "charging": {
+   "label": "Charging",
+   "hands": {
+    "left": {
+     "at": "front",
+     "offset": [-0.07, 0, 0.02]
+    },
+    "right": {
+     "at": "front",
+     "offset": [0.07, 0, 0.02]
+    }
+   },
+   "eyes": "happy",
+   "mouth": "rest",
+   "props": ["battery"],
+   "joints": {
+    "antenna": {
+     "rot": [0, 0, 14]
+    }
+   },
+   "motion": "nod"
+  }
+ }
+}

@@ -1,0 +1,4 @@
+// Writes AGENTS.md from the live prompt, so the two never drift. Runs after the build.
+import fs from 'node:fs';
+const { PROMPT } = await import('../dist/index.js'), { name } = JSON.parse(fs.readFileSync('package.json'));
+fs.writeFileSync('AGENTS.md', `# ${name} for agents\n\nTo add a character to an app: write a spec with the instructions below, run \`npx ${name} validate file.json\`, fix what it reports, then load it with \`<ai-avatar src>\` or \`avatar.load(spec)\`. Set \`state\` to match what the agent is doing.\n\nFor a matching set on one theme, run \`npx ${name} pack "theme" --ask "<command that reads a prompt and prints the answer>"\`, or call \`createPack(theme, { ask })\`.\n\nIt is not on npm yet. Until it is, install it with \`npm install github:usaidbinshafqat/${name}\`, or use \`npx github:usaidbinshafqat/${name}\` in place of \`npx ${name}\`.\n\nThis file is generated from src/prompt.js by \`npm run build\`.\n\n${PROMPT}\n`);

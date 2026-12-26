@@ -1,0 +1,272 @@
+{
+ "id": "redpanda",
+ "name": "Maple",
+ "about": "A red panda with thick fur and a ringed tail",
+ "surface": {
+  "type": "fur",
+  "fur": {
+   "length": 0.075,
+   "density": 74
+  },
+  "trim": [
+   {
+    "at": [0, 0.27, 0.45],
+    "size": [0.12, 0.1, 0.22],
+    "length": 0.3
+   }
+  ]
+ },
+ "body": [
+  {
+   "shape": "egg",
+   "size": [0.29, 0.37, 0.26],
+   "taper": 0.2,
+   "at": [0, -0.28, 0],
+   "color": "#c4501f"
+  },
+  {
+   "shape": "ball",
+   "size": [0.23, 0.32, 0.14],
+   "at": [0, -0.28, 0.16],
+   "color": "#35190f",
+   "blend": 0.08
+  },
+  {
+   "shape": "path",
+   "joint": "tail",
+   "points": [
+    [0.12, -0.5, -0.2, 0.09],
+    [0.42, -0.52, -0.22, 0.13],
+    [0.62, -0.25, -0.2, 0.15],
+    [0.62, 0.06, -0.18, 0.12],
+    [0.55, 0.24, -0.16, 0.05]
+   ],
+   "color": "#c4501f",
+   "paint": true
+  }
+ ],
+ "head": {
+  "at": [0, 0.02, 0],
+  "parts": [
+   {
+    "shape": "ball",
+    "size": [0.42, 0.35, 0.34],
+    "at": [0, 0.36, 0],
+    "color": "#cf5a22"
+   },
+   {
+    "shape": "ball",
+    "size": [0.17, 0.12, 0.17],
+    "at": [0, 0.25, 0.25],
+    "color": "#fff4e4",
+    "blend": 0.08
+   },
+   {
+    "shape": "ball",
+    "size": [0.13, 0.13, 0.1],
+    "at": [0.31, 0.25, 0.13],
+    "color": "#fff1dc",
+    "blend": 0.1,
+    "mirror": true
+   },
+   {
+    "shape": "ball",
+    "size": [0.055, 0.04, 0.04],
+    "at": [0.13, 0.5, 0.285],
+    "color": "#fff1dc",
+    "blend": 0.05,
+    "mirror": true
+   },
+   {
+    "shape": "ball",
+    "size": [0.055, 0.11, 0.06],
+    "at": [0.18, 0.24, 0.255],
+    "rot": [0, 0, 18],
+    "color": "#8a2e12",
+    "blend": 0.05,
+    "mirror": true
+   },
+   {
+    "shape": "ball",
+    "joint": "ear",
+    "size": [0.14, 0.16, 0.07],
+    "at": [0.31, 0.65, -0.02],
+    "rot": [0, 0, -28],
+    "color": "#fff1dc",
+    "mirror": true
+   },
+   {
+    "shape": "ball",
+    "joint": "ear",
+    "size": [0.085, 0.1, 0.05],
+    "at": [0.31, 0.64, 0.035],
+    "rot": [0, 0, -28],
+    "color": "#4b2013",
+    "blend": 0.03,
+    "mirror": true
+   },
+   {
+    "shape": "ball",
+    "size": [0.052, 0.036, 0.035],
+    "at": [0, 0.31, 0.425],
+    "color": "#1b100d",
+    "surface": "gloss"
+   }
+  ]
+ },
+ "joints": {
+  "ear": {
+   "pivot": [0.27, 0.54, 0],
+   "sway": 2
+  },
+  "tail": {
+   "pivot": [0.12, -0.5, -0.2],
+   "sway": 4
+  }
+ },
+ "paint": [
+  {
+   "type": "stripes",
+   "on": "body",
+   "color": "#5b2110",
+   "axis": "y",
+   "scale": 5.5,
+   "amount": 0.42,
+   "wobble": 0.05,
+   "at": [0.72, -0.1, -0.2],
+   "size": [0.42, 0.62, 0.4],
+   "soft": 0.1
+  }
+ ],
+ "face": {
+  "at": [0, 0.4],
+  "eyes": {
+   "style": "big",
+   "size": [0.062, 0.066],
+   "gap": 0.27,
+   "color": "#6b3a1c",
+   "iris": 1,
+   "pupil": 0.62,
+   "lid": "#a8441a"
+  },
+  "mouth": {
+   "width": 0.06,
+   "y": -0.185,
+   "color": "#3a1a12"
+  }
+ },
+ "arms": {
+  "at": [0.2, -0.12, 0.03],
+  "length": 0.48,
+  "r": [0.1, 0.085, 0.08],
+  "hand": "paw",
+  "color": "#7a2f16",
+  "tip": "#2b1510"
+ },
+ "legs": {
+  "at": [0.14, -0.55, 0.02],
+  "length": 0.22,
+  "r": [0.11, 0.095],
+  "foot": "paw",
+  "color": "#4a2013",
+  "tip": "#2b1510"
+ },
+ "props": {
+  "boba": {
+   "on": "left",
+   "at": [0.1, 0.04, 0.08],
+   "surface": "vinyl",
+   "parts": [
+    {
+     "shape": "cylinder",
+     "size": [0.085, 0.27, 0.115],
+     "color": "#d9a06b",
+     "round": 0.02
+    },
+    {
+     "shape": "cylinder",
+     "size": [0.12, 0.035],
+     "at": [0, 0.145, 0],
+     "color": "#fff6ea",
+     "surface": "gloss"
+    },
+    {
+     "shape": "cylinder",
+     "size": [0.017, 0.4],
+     "at": [0.025, 0.24, 0],
+     "rot": [0, 0, -8],
+     "color": "#ff5b7f"
+    },
+    {
+     "shape": "ball",
+     "size": 0.022,
+     "at": [-0.05, -0.09, 0.082],
+     "color": "#2a130c",
+     "surface": "gloss"
+    },
+    {
+     "shape": "ball",
+     "size": 0.022,
+     "at": [0, -0.1, 0.082],
+     "color": "#2a130c",
+     "surface": "gloss"
+    },
+    {
+     "shape": "ball",
+     "size": 0.022,
+     "at": [0.05, -0.085, 0.082],
+     "color": "#2a130c",
+     "surface": "gloss"
+    },
+    {
+     "shape": "ball",
+     "size": 0.022,
+     "at": [-0.025, -0.055, 0.082],
+     "color": "#2a130c",
+     "surface": "gloss"
+    },
+    {
+     "shape": "ball",
+     "size": 0.022,
+     "at": [0.03, -0.045, 0.082],
+     "color": "#2a130c",
+     "surface": "gloss"
+    }
+   ]
+  }
+ },
+ "states": {
+  "error": {
+   "joints": {
+    "ear": {
+     "rot": [0, 0, -32]
+    }
+   }
+  },
+  "listening": {
+   "joints": {
+    "ear": {
+     "rot": [0, 0, 6]
+    }
+   }
+  },
+  "boba": {
+   "label": "Boba break",
+   "hands": {
+    "left": {
+     "at": "belly",
+     "offset": [-0.02, 0.04, 0.08]
+    },
+    "right": {
+     "at": "belly",
+     "offset": [0.06, 0.02, 0.06]
+    }
+   },
+   "eyes": "happy",
+   "mouth": "smile",
+   "turn": [0, -8, 0],
+   "props": ["boba"],
+   "motion": "sway"
+  }
+ }
+}

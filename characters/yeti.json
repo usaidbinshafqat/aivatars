@@ -1,0 +1,149 @@
+{
+ "id": "yeti",
+ "name": "Boof",
+ "about": "A shaggy ice-blue yeti with a snack habit",
+ "surface": {
+  "type": "shag",
+  "trim": [
+   {
+    "at": [0, 0.27, 0.4],
+    "size": [0.27, 0.2, 0.5],
+    "length": 0.16
+   }
+  ]
+ },
+ "body": [
+  {
+   "shape": "egg",
+   "size": [0.47, 0.58, 0.4],
+   "taper": 0.12,
+   "at": [0, 0.08, 0],
+   "color": "#8fc9f0"
+  },
+  {
+   "shape": "ball",
+   "size": [0.27, 0.19, 0.12],
+   "at": [0, 0.27, 0.27],
+   "color": "#d9f0fb",
+   "blend": 0.1
+  },
+  {
+   "shape": "path",
+   "points": [
+    [0.2, 0.55, 0.05, 0.085],
+    [0.34, 0.72, 0.05, 0.07],
+    [0.36, 0.88, 0.08, 0.045],
+    [0.3, 0.98, 0.12, 0.015]
+   ],
+   "color": "#f2e2c4",
+   "surface": "clay",
+   "mirror": true
+  },
+  {
+   "shape": "path",
+   "points": [
+    [0.055, 0.165, 0.405, 0.022],
+    [0.057, 0.115, 0.415, 0.006]
+   ],
+   "color": "#fffdf4",
+   "surface": "gloss",
+   "mirror": true
+  }
+ ],
+ "paint": [
+  {
+   "type": "gradient",
+   "on": "all",
+   "color": "#4a86d8",
+   "from": 0.1,
+   "to": -0.55
+  },
+  {
+   "type": "mottle",
+   "on": "all",
+   "color": "#c6ecff",
+   "scale": 4,
+   "strength": 0.45
+  }
+ ],
+ "face": {
+  "at": [0, 0.31],
+  "eyes": {
+   "style": "big",
+   "size": [0.072, 0.08],
+   "gap": 0.22,
+   "color": "#3568c9",
+   "lid": "#a9d6f2"
+  },
+  "mouth": {
+   "width": 0.1,
+   "y": -0.135
+  },
+  "cheeks": {
+   "color": "#ff9fb4",
+   "gap": 0.42,
+   "size": 0.05
+  }
+ },
+ "arms": {
+  "at": [0.39, 0.14, 0.02],
+  "length": 0.6,
+  "r": [0.12, 0.11, 0.1],
+  "hand": "paw",
+  "tip": "#5b97de"
+ },
+ "legs": {
+  "at": [0.2, -0.36, 0],
+  "length": 0.36,
+  "r": [0.15, 0.13],
+  "foot": "paw",
+  "color": "#5f9be0",
+  "tip": "#4a86d8"
+ },
+ "props": {
+  "snowcone": {
+   "on": "left",
+   "at": [0, 0.1, 0.12],
+   "surface": "sugar",
+   "parts": [
+    {
+     "shape": "cylinder",
+     "size": [0.02, 0.3, 0.12],
+     "at": [0, -0.06, 0],
+     "color": "#fff3dd",
+     "surface": "paper"
+    },
+    {
+     "shape": "ball",
+     "size": [0.135, 0.13, 0.135],
+     "at": [0, 0.12, 0],
+     "color": "#ff5470"
+    },
+    {
+     "shape": "ball",
+     "size": 0.07,
+     "at": [0.03, 0.22, 0.02],
+     "color": "#ffd84f",
+     "blend": 0.08
+    }
+   ]
+  }
+ },
+ "states": {
+  "snacking": {
+   "label": "Snacking",
+   "hands": {
+    "left": {
+     "at": "cheek",
+     "offset": [-0.06, -0.16, 0.1]
+    },
+    "right": "belly"
+   },
+   "eyes": "happy",
+   "mouth": "open",
+   "turn": [0, 8, 3],
+   "props": ["snowcone"],
+   "motion": "nod"
+  }
+ }
+}

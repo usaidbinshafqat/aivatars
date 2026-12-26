@@ -1,0 +1,186 @@
+{
+ "id": "cupcake",
+ "name": "Dot",
+ "about": "A birthday cupcake with too many sprinkles",
+ "surface": "icing",
+ "body": [
+  {
+   "shape": "torus",
+   "size": [0.27, 0.19],
+   "at": [0, 0.16, 0],
+   "color": "#fff1dc"
+  },
+  {
+   "shape": "ball",
+   "size": [0.35, 0.24, 0.35],
+   "at": [0, 0.2, 0],
+   "color": "#fff1dc",
+   "blend": 0.05
+  },
+  {
+   "shape": "path",
+   "points": [
+    [0.3, 0.27, 0, 0.135],
+    [0.163, 0.3, 0.228, 0.129],
+    [-0.084, 0.33, 0.247, 0.123],
+    [-0.232, 0.36, 0.07, 0.116],
+    [-0.176, 0.39, -0.136, 0.11],
+    [0.008, 0.42, -0.203, 0.104],
+    [0.153, 0.45, -0.101, 0.098],
+    [0.154, 0.48, 0.059, 0.092],
+    [0.036, 0.51, 0.141, 0.085],
+    [-0.081, 0.54, 0.097, 0.079],
+    [-0.106, 0.57, -0.008, 0.073],
+    [-0.045, 0.6, -0.074, 0.067],
+    [0.027, 0.63, -0.062, 0.061],
+    [0.047, 0.66, -0.01, 0.054],
+    [0.022, 0.69, 0.019, 0.048]
+   ],
+   "color": "#8fe0cf",
+   "blend": 0.03
+  },
+  {
+   "shape": "ball",
+   "size": 0.1,
+   "at": [0, 0.82, 0],
+   "color": "#e0142f",
+   "surface": "gloss"
+  },
+  {
+   "shape": "path",
+   "points": [
+    [0, 0.9, 0, 0.012],
+    [0.05, 1, 0, 0.011],
+    [0.13, 1.06, 0, 0.014]
+   ],
+   "color": "#5a7a2a",
+   "surface": "vinyl"
+  },
+  {
+   "shape": "cylinder",
+   "size": [0.33, 0.6, 0.45],
+   "at": [0, -0.18, 0],
+   "round": 0.03,
+   "color": "#ff86a8",
+   "surface": {
+    "type": "pleats"
+   },
+   "paint": true
+  }
+ ],
+ "paint": [
+  {
+   "type": "gradient",
+   "on": "body",
+   "color": "#ffc2d2",
+   "from": -0.42,
+   "to": -0.5
+  }
+ ],
+ "scatter": [
+  {
+   "shape": "capsule",
+   "size": [0.013, 0.042],
+   "count": 90,
+   "color": ["#ff4d7d", "#ffd23e", "#5a8bff", "#ffffff", "#ff8a3c"],
+   "at": [0, 0.45, 0],
+   "within": [0.6, 0.36, 0.6],
+   "spacing": 0.07
+  }
+ ],
+ "fit": {
+  "earX": 0.5,
+  "earY": 0.12,
+  "top": 0.86
+ },
+ "face": {
+  "at": [0, -0.06],
+  "eyes": {
+   "size": [0.04, 0.053],
+   "gap": 0.27,
+   "color": "#3a1420"
+  },
+  "mouth": {
+   "width": 0.07,
+   "y": -0.08,
+   "color": "#3a1420"
+  },
+  "cheeks": {
+   "color": "#ff3f6e",
+   "gap": 0.44,
+   "size": 0.05
+  }
+ },
+ "arms": {
+  "at": [0.37, -0.12, 0.08],
+  "length": 0.5,
+  "r": [0.05, 0.047],
+  "hand": "mitten",
+  "color": "#ff86a8",
+  "surface": "vinyl"
+ },
+ "legs": {
+  "at": [0.14, -0.46, 0],
+  "length": 0.32,
+  "r": [0.055, 0.05],
+  "foot": "shoe",
+  "color": "#ff86a8",
+  "endColor": "#8fe0cf",
+  "surface": "vinyl"
+ },
+ "props": {
+  "candle": {
+   "on": "right",
+   "at": [0, 0.16, 0.05],
+   "surface": "vinyl",
+   "paint": [
+    {
+     "type": "stripes",
+     "color": "#ffffff",
+     "axis": "y",
+     "scale": 9,
+     "amount": 0.45,
+     "wobble": 0
+    }
+   ],
+   "parts": [
+    {
+     "shape": "cylinder",
+     "size": [0.034, 0.36],
+     "color": "#5a8bff"
+    },
+    {
+     "shape": "egg",
+     "size": [0.036, 0.07, 0.036],
+     "taper": 0.5,
+     "at": [0, 0.26, 0],
+     "color": "#ffb52e",
+     "surface": {
+      "type": "light",
+      "emit": 0.6
+     }
+    }
+   ]
+  }
+ },
+ "states": {
+  "birthday": {
+   "label": "Birthday",
+   "hands": {
+    "right": "wave",
+    "left": "cheer"
+   },
+   "eyes": "happy",
+   "mouth": "grin",
+   "props": [
+    "candle",
+    {
+     "use": "balloon",
+     "on": "left",
+     "at": [-0.04, 0.62, 0]
+    }
+   ],
+   "motion": "dance"
+  }
+ }
+}

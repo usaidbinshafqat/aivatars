@@ -1,0 +1,136 @@
+<p align="center"><a href="https://aivatars.usaid.sh/"><img src="docs/banner.jpg" alt="Aivatars: a line of 3D characters, including a red panda, a robot, a dragon and a yeti"></a></p>
+
+<p align="center"><b><a href="https://aivatars.usaid.sh/">Play with it</a></b> &nbsp;·&nbsp; <a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#let-any-ai-make-one">Make one</a> &nbsp;·&nbsp; <a href="#theme-packs">Theme packs</a> &nbsp;·&nbsp; <a href="AGENTS.md">For agents</a></p>
+
+Give your agent a body. A character is one small JSON file, and any strong model can write it. Aivatars turns that file into a lit, animated 3D character that waves, thinks, works, naps and holds things, right on the device. No image generator, no model files, no calls to an AI while it runs.
+
+<p align="center"><img src="docs/poses.webp" alt="Four characters moving through their poses"></p>
+
+## Quick start
+
+It is not on npm yet, so install it from GitHub:
+
+```sh
+npm install github:usaidbinshafqat/aivatars
+```
+
+```html
+<script type="module">import 'aivatars'</script>
+
+<ai-avatar src="/dragon.json" state="thinking"></ai-avatar>
+<ai-avatar seed="8675309"></ai-avatar>
+```
+
+Your agent only has to set one word:
+
+```js
+document.querySelector('ai-avatar').state = 'working';
+```
+
+No bundler? Run `npm run build` and use the single file `dist/aivatars.js`.
+
+## What is in the box
+
+**15 characters**, each with a move of its own. They live in [`characters/`](characters).
+
+<img src="docs/cast.jpg" alt="The 15 sample characters">
+
+**8 poses on every character:** `ready` `thinking` `working` `needsYou` `done` `error` `sleeping` `listening`. A character can add its own, and the movement between them is automatic.
+
+**31 materials**, all worked out by the renderer, so there are no texture files.
+
+<img src="docs/materials.jpg" alt="31 materials, from vinyl and fur to magma and pearl">
+
+**A billion more.** Every number from 1 to 1,000,000,000 is a different character, and the same number always gives you the same one. Good for giving each user their own.
+
+```js
+import { fromSeed } from 'aivatars';
+const spec = fromSeed(user.id);
+```
+
+## Let any AI make one
+
+The easy way: open [the website](https://aivatars.usaid.sh/#make), copy the prompt into Claude, ChatGPT, Gemini or whatever you use, and paste the answer back.
+
+In code, with any model:
+
+```js
+import { buildPrompt, readJSON, validate } from 'aivatars';
+
+const spec = readJSON(await yourModel(buildPrompt('a nervous toaster')));
+const { ok, errors } = validate(spec); // plain sentences you can send straight back to the model
+```
+
+From a terminal:
+
+```sh
+npx github:usaidbinshafqat/aivatars prompt "a nervous toaster"
+npx github:usaidbinshafqat/aivatars validate toaster.json
+```
+
+The whole format is in [AGENTS.md](AGENTS.md), written so a coding agent can pick it up and go.
+
+## Theme packs
+
+One theme in, a matching crew out. They share a palette, materials, a face style and one group pose.
+
+<img src="docs/yellow-plastic-figurines.jpg" alt="Yellow Plastic Figurines: an astronaut, pirate, chef, knight and disco dancer">
+<img src="docs/neon-night-market.jpg" alt="Neon Night Market: a bao, ramen bowl, bubble tea, chili and taco">
+<img src="docs/retro-desk.jpg" alt="Retro Desk: a television, lamp, phone, trackball and cactus">
+
+```js
+import { createPack } from 'aivatars';
+
+const pack = await createPack('retro desk setup', { count: 5, ask: (prompt) => yourModel(prompt) });
+pack.characters; // ordinary characters, plus the pose and prop they share
+```
+
+`createPack` plans the look, has your model write each character, checks every answer and sends mistakes back to be fixed. From a terminal, `ask` is any command that reads a prompt and prints the answer:
+
+```sh
+npx github:usaidbinshafqat/aivatars pack "retro desk setup" --count 5 --ask "claude -p"
+```
+
+Working in a chat window instead? `buildCrewPrompt(theme)` puts the whole job in one prompt, and `readCrew(answer)` reads what comes back. Show one member of a pack with `<ai-avatar src="retro-desk.json#tubey">`.
+
+## Where it runs
+
+| Surface | Use | Status |
+| --- | --- | --- |
+| Web | `<ai-avatar>` | Tested in Chrome at phone and desktop sizes |
+| React | `AiAvatar` from `aivatars/react` | Builds, not tried in an app yet |
+| iOS, macOS | [`AvatarView.swift`](platforms/apple/AvatarView.swift) with `dist/player.html` | Written, never compiled |
+| Android | [`AvatarView.kt`](platforms/android/AvatarView.kt) with `dist/player.html` | Written, never compiled |
+| Windows | [`AvatarView.cs`](platforms/windows/AvatarView.cs) with `dist/player.html` | Written, never compiled |
+| No GPU, email, watch, firmware | `avatar.sheet()` or `avatar.snapshot()` for transparent PNGs | Works in the browser |
+
+The native views are thin wrappers around `player.html`, one file that works offline. If you have a device and an hour, trying one of these is the most useful thing you can do here.
+
+## The element
+
+| | |
+| --- | --- |
+| Attributes | `src`, `seed`, `state`, `paused`, `quality` (0.3 to 1) |
+| Properties | `spec`, `state`, `states` |
+| Methods | `load(spec)`, `snapshot()`, `sheet()`, `turn(radians)` |
+| Events | `ready`, `invalid` |
+
+All avatars on a page share one WebGL context, only the visible ones draw, and `prefers-reduced-motion` gives still poses.
+
+## Good to know
+
+- Speed has only been measured without a graphics card, so there are no honest frame rates to quote yet.
+- The prompt was tried on Claude Opus, Sonnet and Haiku. Opus and Sonnet did well every time. Haiku's files were valid, but some of its characters were hard to recognise. Other models have not been tried, and reports are welcome.
+- It is version 0.1, so the format may still change.
+
+## Build it
+
+```sh
+npm install      # also builds dist/ and the website's engine
+npm test
+npx serve site   # the website
+```
+
+The samples are written in `scripts/author.mjs`. `npm run posters` and `npm run pictures` redraw the images and need Chrome. Found a bug or made a character you love? [CONTRIBUTING.md](CONTRIBUTING.md) has the short version.
+
+[MIT licensed](LICENSE).

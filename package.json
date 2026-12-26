@@ -1,0 +1,65 @@
+{
+  "name": "aivatars",
+  "version": "0.1.0",
+  "description": "3D characters for AI agents, described in JSON, written by any model, running on any surface",
+  "license": "MIT",
+  "homepage": "https://aivatars.usaid.sh/",
+  "repository": { "type": "git", "url": "git+https://github.com/usaidbinshafqat/aivatars.git" },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": "./dist/react.js",
+    "./standalone": "./dist/aivatars.js",
+    "./player.html": "./dist/player.html",
+    "./characters/*": "./characters/*",
+    "./packs/*": "./packs/*"
+  },
+  "bin": {
+    "aivatars": "./bin/cli.js"
+  },
+  "files": [
+    "dist",
+    "characters",
+    "packs",
+    "platforms",
+    "bin",
+    "index.d.ts",
+    "AGENTS.md"
+  ],
+  "keywords": [
+    "avatar",
+    "ai-agent",
+    "3d",
+    "character",
+    "mascot",
+    "webgl",
+    "three"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/agents.mjs",
+    "test": "node scripts/test.mjs",
+    "posters": "node scripts/posters.mjs",
+    "prepare": "npm run build",
+    "pictures": "node scripts/readme.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}

@@ -1,0 +1,505 @@
+{
+ "id": "axolotl",
+ "name": "Lolo",
+ "about": "A bubblegum axolotl with feathery gills",
+ "surface": {
+  "type": "silicone",
+  "rim": 0.7
+ },
+ "body": [
+  {
+   "shape": "egg",
+   "size": [0.27, 0.36, 0.24],
+   "taper": 0.1,
+   "at": [0, -0.3, 0],
+   "color": "#ffb3c7"
+  },
+  {
+   "shape": "ball",
+   "size": [0.17, 0.25, 0.1],
+   "at": [0, -0.32, 0.16],
+   "color": "#fff0ea",
+   "blend": 0.08
+  },
+  {
+   "shape": "path",
+   "joint": "tail",
+   "points": [
+    [0.05, -0.52, -0.16, 0.13],
+    [0.36, -0.58, -0.22, 0.1],
+    [0.58, -0.42, -0.22, 0.07],
+    [0.68, -0.22, -0.2, 0.02]
+   ],
+   "color": "#ff9cb8"
+  },
+  {
+   "shape": "path",
+   "joint": "tail",
+   "points": [
+    [0.2, -0.44, -0.2, 0.03],
+    [0.44, -0.4, -0.22, 0.07],
+    [0.6, -0.24, -0.21, 0.04]
+   ],
+   "color": "#ff6f9f",
+   "blend": 0.08
+  }
+ ],
+ "head": {
+  "at": [0, -0.02, 0],
+  "parts": [
+   {
+    "shape": "ball",
+    "size": [0.5, 0.33, 0.35],
+    "at": [0, 0.28, 0],
+    "color": "#ffb9cb"
+   },
+   {
+    "shape": "ball",
+    "size": [0.36, 0.17, 0.2],
+    "at": [0, 0.18, 0.18],
+    "color": "#ffd3dc",
+    "blend": 0.12
+   },
+   {
+    "shape": "path",
+    "joint": "gill0",
+    "points": [
+     [0.34, 0.5, -0.08, 0.055],
+     [0.491, 0.631, -0.08, 0.045],
+     [0.629, 0.787, -0.08, 0.024]
+    ],
+    "color": "#ff6c9c",
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill0",
+    "points": [
+     [0.436, 0.579, -0.08, 0.022],
+     [0.411, 0.69, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill0",
+    "points": [
+     [0.436, 0.579, -0.08, 0.022],
+     [0.528, 0.528, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill0",
+    "points": [
+     [0.505, 0.645, -0.08, 0.022],
+     [0.479, 0.761, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill0",
+    "points": [
+     [0.505, 0.645, -0.08, 0.022],
+     [0.597, 0.599, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill0",
+    "points": [
+     [0.574, 0.72, -0.08, 0.022],
+     [0.548, 0.841, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill0",
+    "points": [
+     [0.574, 0.72, -0.08, 0.022],
+     [0.666, 0.679, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill0",
+    "points": [
+     [0.629, 0.787, -0.08, 0.022],
+     [0.603, 0.911, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill0",
+    "points": [
+     [0.629, 0.787, -0.08, 0.022],
+     [0.721, 0.749, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill1",
+    "points": [
+     [0.4, 0.4, -0.08, 0.055],
+     [0.574, 0.446, -0.08, 0.045],
+     [0.733, 0.524, -0.08, 0.024]
+    ],
+    "color": "#ff6c9c",
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill1",
+    "points": [
+     [0.511, 0.424, -0.08, 0.022],
+     [0.535, 0.535, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill1",
+    "points": [
+     [0.511, 0.424, -0.08, 0.022],
+     [0.563, 0.337, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill1",
+    "points": [
+     [0.59, 0.452, -0.08, 0.022],
+     [0.614, 0.567, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill1",
+    "points": [
+     [0.59, 0.452, -0.08, 0.022],
+     [0.642, 0.369, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill1",
+    "points": [
+     [0.669, 0.488, -0.08, 0.022],
+     [0.693, 0.608, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill1",
+    "points": [
+     [0.669, 0.488, -0.08, 0.022],
+     [0.721, 0.41, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill1",
+    "points": [
+     [0.733, 0.524, -0.08, 0.022],
+     [0.757, 0.647, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill1",
+    "points": [
+     [0.733, 0.524, -0.08, 0.022],
+     [0.785, 0.449, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill2",
+    "points": [
+     [0.4, 0.2, -0.08, 0.055],
+     [0.557, 0.17, -0.08, 0.045],
+     [0.7, 0.18, -0.08, 0.024]
+    ],
+    "color": "#ff6c9c",
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill2",
+    "points": [
+     [0.5, 0.176, -0.08, 0.022],
+     [0.565, 0.267, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill2",
+    "points": [
+     [0.5, 0.176, -0.08, 0.022],
+     [0.503, 0.077, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill2",
+    "points": [
+     [0.571, 0.17, -0.08, 0.022],
+     [0.636, 0.265, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill2",
+    "points": [
+     [0.571, 0.17, -0.08, 0.022],
+     [0.575, 0.074, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill2",
+    "points": [
+     [0.643, 0.172, -0.08, 0.022],
+     [0.708, 0.271, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill2",
+    "points": [
+     [0.643, 0.172, -0.08, 0.022],
+     [0.646, 0.081, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill2",
+    "points": [
+     [0.7, 0.18, -0.08, 0.022],
+     [0.765, 0.282, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   },
+   {
+    "shape": "path",
+    "joint": "gill2",
+    "points": [
+     [0.7, 0.18, -0.08, 0.022],
+     [0.703, 0.092, -0.08, 0.016]
+    ],
+    "color": "#f23c7d",
+    "blend": 0.02,
+    "mirror": true
+   }
+  ]
+ },
+ "joints": {
+  "gill0": {
+   "pivot": [0.36, 0.5, -0.08],
+   "sway": 4
+  },
+  "gill1": {
+   "pivot": [0.4, 0.4, -0.08],
+   "sway": 5
+  },
+  "gill2": {
+   "pivot": [0.4, 0.2, -0.08],
+   "sway": 4
+  },
+  "tail": {
+   "pivot": [0.05, -0.5, -0.16],
+   "sway": 5
+  }
+ },
+ "paint": [
+  {
+   "type": "speckle",
+   "on": ["head", "body"],
+   "color": "#ff7ba4",
+   "scale": 11,
+   "amount": 0.35,
+   "strength": 0.6,
+   "at": [0, 0.5, 0],
+   "size": [0.5, 0.25, 0.5],
+   "soft": 0.4
+  }
+ ],
+ "face": {
+  "at": [0, 0.3],
+  "eyes": {
+   "size": [0.042, 0.05],
+   "gap": 0.5,
+   "color": "#2a1420"
+  },
+  "mouth": {
+   "width": 0.13,
+   "y": -0.09,
+   "color": "#a33a5e"
+  },
+  "cheeks": {
+   "color": "#ff6f91",
+   "gap": 0.62,
+   "size": 0.06
+  }
+ },
+ "arms": {
+  "at": [0.21, -0.14, 0.04],
+  "length": 0.42,
+  "r": [0.07, 0.06, 0.055],
+  "hand": "mitten",
+  "end": 0.065,
+  "tip": "#ff9cb8"
+ },
+ "legs": {
+  "at": [0.13, -0.56, 0.02],
+  "length": 0.22,
+  "r": [0.085, 0.075],
+  "foot": "paw",
+  "tip": "#ff9cb8",
+  "end": 0.08
+ },
+ "props": {
+  "wand": {
+   "on": "right",
+   "at": [0, 0.12, 0.08],
+   "surface": "vinyl",
+   "parts": [
+    {
+     "shape": "cylinder",
+     "size": [0.016, 0.26],
+     "color": "#7b61ff"
+    },
+    {
+     "shape": "torus",
+     "size": [0.075, 0.014],
+     "at": [0, 0.2, 0],
+     "rot": [90, 0, 0],
+     "color": "#7b61ff",
+     "blend": 0.02
+    }
+   ]
+  },
+  "bubbles": {
+   "on": "float",
+   "at": [0.5, 0.72, 0.2],
+   "motion": "float",
+   "surface": {
+    "type": "pearl",
+    "opacity": 0.42
+   },
+   "parts": [
+    {
+     "shape": "ball",
+     "size": 0.11,
+     "at": [0, 0, 0],
+     "color": "#d6f2ff",
+     "blend": 0.001
+    },
+    {
+     "shape": "ball",
+     "size": 0.065,
+     "at": [0.2, 0.12, 0],
+     "color": "#d6f2ff",
+     "blend": 0.001
+    },
+    {
+     "shape": "ball",
+     "size": 0.05,
+     "at": [-0.16, 0.16, 0],
+     "color": "#d6f2ff",
+     "blend": 0.001
+    },
+    {
+     "shape": "ball",
+     "size": 0.04,
+     "at": [0.08, 0.24, 0],
+     "color": "#d6f2ff",
+     "blend": 0.001
+    }
+   ]
+  }
+ },
+ "states": {
+  "bubbles": {
+   "label": "Bubbles",
+   "hands": {
+    "right": {
+     "at": [0.42, 0.06, 0.38]
+    },
+    "left": "rest"
+   },
+   "eyes": "open",
+   "gaze": [0.6, 0.7],
+   "mouth": "o",
+   "turn": [0, 8, 0],
+   "props": ["wand", "bubbles"],
+   "motion": "sway"
+  }
+ }
+}

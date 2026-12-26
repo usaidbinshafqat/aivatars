@@ -1,0 +1,13 @@
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { chromium } from 'playwright-core';
+const T = { html: 'text/html', js: 'text/javascript', json: 'application/json', webp: 'image/webp' };
+const srv = http.createServer((r, s) => { const f = path.join('site', r.url === '/' ? 'index.html' : r.url.split('?')[0]); if (!fs.existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', T[f.split('.').pop()] ?? 'text/plain'); s.end(fs.readFileSync(f)); }).listen(0);
+const [w = 1280, h = 900, tag = 'p'] = process.argv.slice(2), b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: +w, height: +h }, reducedMotion: 'reduce' }); p.on('pageerror', (e) => console.log('ERR', e.stack.slice(0, 500))); p.on('console', (m) => m.type() === 'error' && !/fonts|ERR_/.test(m.text()) && console.log(m.text().slice(0, 300)));
+await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction(() => document.querySelectorAll('#poses canvas').length >= 9); await p.waitForTimeout(9000); await p.screenshot({ path: `out/${tag}1.png` });
+console.log('overflow', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth));
+if (tag === 'p') {
+  await p.click('#cast [data-id=dragon]'); await p.waitForFunction(() => document.querySelector('#who').textContent === 'Scorch'); await p.click('#cast [data-id=fox]'); await p.waitForTimeout(3000); await p.click('#poses [data-id=flying]'); console.log('state', await p.evaluate(() => document.querySelector('#well ai-avatar').state));
+  await p.fill('#num', '0'); await p.click('#meet'); console.log('zero kept', await p.textContent('#who')); await p.fill('#num', '8,675,309'); await p.click('#meet'); console.log('number', await p.textContent('#who'), await p.textContent('#about'));
+  await p.fill('#spec', '{"name":"X","body":[{"shape":"blob"}]}'); await p.click('#render'); console.log('bad:', await p.textContent('#msg')); await p.fill('#spec', 'Sure! ```json\n{"name":"Pebble","surface":"stone","body":[{"shape":"ball","size":0.45,"color":"#8899aa"}],"face":{"at":[0,0.05]}}\n```'); await p.click('#render'); console.log('good:', await p.textContent('#msg')); await p.waitForTimeout(2500);
+}
+await p.evaluate(() => document.querySelector('#numbers').scrollIntoView()); await p.waitForTimeout(tag === 'p' ? 14000 : 9000); await p.screenshot({ path: `out/${tag}2.png` }); await p.evaluate(() => document.querySelector('#make').scrollIntoView()); await p.waitForTimeout(500); await p.screenshot({ path: `out/${tag}3.png` }); await b.close(); srv.close();

@@ -1,0 +1,232 @@
+{
+ "id": "moon",
+ "name": "Luna",
+ "about": "A cratered moon who works nights",
+ "surface": "stone",
+ "body": [
+  {
+   "shape": "ball",
+   "size": 0.56,
+   "at": [0, 0, 0],
+   "color": "#cfcabf"
+  },
+  {
+   "shape": "ball",
+   "size": 0.12,
+   "at": [0.378, 0.315, 0.389],
+   "cut": true,
+   "blend": 0.05,
+   "color": "#a29b92"
+  },
+  {
+   "shape": "ball",
+   "size": 0.11,
+   "at": [-0.452, -0.147, 0.399],
+   "cut": true,
+   "blend": 0.05,
+   "color": "#a29b92"
+  },
+  {
+   "shape": "ball",
+   "size": 0.1,
+   "at": [0.252, -0.42, 0.378],
+   "cut": true,
+   "blend": 0.05,
+   "color": "#a29b92"
+  },
+  {
+   "shape": "ball",
+   "size": 0.07,
+   "at": [-0.231, -0.483, 0.284],
+   "cut": true,
+   "blend": 0.05,
+   "color": "#a29b92"
+  },
+  {
+   "shape": "ball",
+   "size": 0.07,
+   "at": [0.525, -0.105, 0.284],
+   "cut": true,
+   "blend": 0.05,
+   "color": "#a29b92"
+  },
+  {
+   "shape": "ball",
+   "size": 0.06,
+   "at": [-0.378, 0.273, 0.399],
+   "cut": true,
+   "blend": 0.05,
+   "color": "#a29b92"
+  },
+  {
+   "shape": "path",
+   "joint": "cap",
+   "points": [
+    [0, 0.42, 0, 0.36],
+    [0.05, 0.62, -0.03, 0.24],
+    [0.22, 0.82, -0.04, 0.13],
+    [0.44, 0.8, 0, 0.07],
+    [0.54, 0.62, 0.05, 0.035]
+   ],
+   "color": "#4f4fb8",
+   "surface": "velvet",
+   "paint": true
+  },
+  {
+   "shape": "torus",
+   "joint": "cap",
+   "size": [0.4, 0.07],
+   "at": [0, 0.37, 0],
+   "color": "#fff6e8",
+   "surface": "plush"
+  },
+  {
+   "shape": "ball",
+   "joint": "cap",
+   "size": 0.09,
+   "at": [0.56, 0.54, 0.06],
+   "color": "#fff6e8",
+   "surface": {
+    "type": "plush",
+    "fur": {
+     "length": 0.05
+    }
+   }
+  }
+ ],
+ "joints": {
+  "cap": {
+   "pivot": [0, 0.4, 0],
+   "sway": 1.2
+  }
+ },
+ "paint": [
+  {
+   "type": "spots",
+   "on": "body",
+   "color": "#ffe27a",
+   "scale": 7,
+   "amount": 0.24,
+   "at": [0.1, 0.85, 0],
+   "size": [0.7, 0.42, 0.6],
+   "soft": 0.02
+  }
+ ],
+ "face": {
+  "at": [0, 0.06],
+  "eyes": {
+   "size": [0.042, 0.055],
+   "gap": 0.28,
+   "color": "#2c2838"
+  },
+  "mouth": {
+   "width": 0.075,
+   "y": -0.1,
+   "color": "#2c2838"
+  },
+  "cheeks": {
+   "color": "#f2a08f",
+   "gap": 0.5,
+   "size": 0.06,
+   "strength": 0.6
+  }
+ },
+ "arms": {
+  "at": [0.5, -0.1, 0.05],
+  "length": 0.5,
+  "r": [0.055, 0.05, 0.05],
+  "hand": "mitten",
+  "color": "#bdb7ac"
+ },
+ "frame": {
+  "zoom": 1.02
+ },
+ "props": {
+  "telescope": {
+   "on": "face",
+   "at": [0.2, 0.05, 0.3],
+   "rot": [-28, 32, 0],
+   "surface": {
+    "type": "metal",
+    "rough": 0.25
+   },
+   "parts": [
+    {
+     "shape": "cylinder",
+     "size": [0.055, 0.2],
+     "rot": [90, 0, 0],
+     "at": [0, 0, -0.1],
+     "color": "#d8a94a"
+    },
+    {
+     "shape": "cylinder",
+     "size": [0.075, 0.2],
+     "rot": [90, 0, 0],
+     "at": [0, 0, 0.07],
+     "color": "#7b4a2c",
+     "surface": "leather"
+    },
+    {
+     "shape": "cylinder",
+     "size": [0.095, 0.17],
+     "rot": [90, 0, 0],
+     "at": [0, 0, 0.24],
+     "color": "#d8a94a"
+    }
+   ]
+  },
+  "stars": {
+   "on": "float",
+   "at": [-0.55, 0.6, 0],
+   "motion": "float",
+   "surface": {
+    "type": "light",
+    "emit": 0.5
+   },
+   "parts": [
+    {
+     "shape": "star",
+     "size": [0.17, 0.17, 0.0595],
+     "at": [0, 0, 0],
+     "color": "#ffe27a",
+     "blend": 0.001
+    },
+    {
+     "shape": "star",
+     "size": [0.1, 0.1, 0.034999999999999996],
+     "at": [-0.17, -0.2, 0],
+     "color": "#ffe27a",
+     "blend": 0.001
+    },
+    {
+     "shape": "star",
+     "size": [0.09, 0.09, 0.0315],
+     "at": [0.2, 0.18, 0],
+     "color": "#ffe27a",
+     "blend": 0.001
+    }
+   ]
+  }
+ },
+ "states": {
+  "ready": {
+   "props": ["stars"]
+  },
+  "stargazing": {
+   "label": "Stargazing",
+   "eyes": "wink",
+   "mouth": "open",
+   "hands": {
+    "right": {
+     "at": [0.3, -0.02, 0.78]
+    },
+    "left": {
+     "at": "hip"
+    }
+   },
+   "turn": [-4, 10, 0],
+   "props": ["telescope", "stars"],
+   "motion": "float"
+  }
+ }
+}

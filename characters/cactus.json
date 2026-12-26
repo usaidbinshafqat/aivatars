@@ -1,0 +1,278 @@
+{
+ "id": "cactus",
+ "name": "Prickles",
+ "about": "A crocheted cactus in a clay pot",
+ "surface": "knit",
+ "body": [
+  {
+   "shape": "path",
+   "points": [
+    [0, -0.3, 0, 0.31],
+    [0, 0.05, 0, 0.34],
+    [0, 0.38, 0, 0.3]
+   ],
+   "color": "#4f9f5a"
+  },
+  {
+   "shape": "cylinder",
+   "size": [0.27, 0.34, 0.37],
+   "at": [0, -0.45, 0],
+   "round": 0.03,
+   "color": "#c9683f",
+   "surface": "clay"
+  },
+  {
+   "shape": "cylinder",
+   "size": [0.41, 0.12],
+   "at": [0, -0.28, 0],
+   "round": 0.035,
+   "color": "#d87a4d",
+   "surface": "clay",
+   "blend": 0.02
+  },
+  {
+   "shape": "cylinder",
+   "size": [0.36, 0.05],
+   "at": [0, -0.215, 0],
+   "round": 0.02,
+   "color": "#4b2f22",
+   "surface": "moss"
+  },
+  {
+   "shape": "ball",
+   "joint": "flower",
+   "size": [0.075, 0.035, 0.05],
+   "at": [0.185, 0.72, 0.06],
+   "rot": [0, 0, 18],
+   "color": "#ff7eb0",
+   "blend": 0.02,
+   "surface": "felt"
+  },
+  {
+   "shape": "ball",
+   "joint": "flower",
+   "size": [0.075, 0.035, 0.05],
+   "at": [0.143, 0.72, 0.134],
+   "rot": [0, -60, 18],
+   "color": "#ff7eb0",
+   "blend": 0.02,
+   "surface": "felt"
+  },
+  {
+   "shape": "ball",
+   "joint": "flower",
+   "size": [0.075, 0.035, 0.05],
+   "at": [0.058, 0.72, 0.134],
+   "rot": [0, -120, 18],
+   "color": "#ff7eb0",
+   "blend": 0.02,
+   "surface": "felt"
+  },
+  {
+   "shape": "ball",
+   "joint": "flower",
+   "size": [0.075, 0.035, 0.05],
+   "at": [0.015, 0.72, 0.06],
+   "rot": [0, -180, 18],
+   "color": "#ff7eb0",
+   "blend": 0.02,
+   "surface": "felt"
+  },
+  {
+   "shape": "ball",
+   "joint": "flower",
+   "size": [0.075, 0.035, 0.05],
+   "at": [0.057, 0.72, -0.014],
+   "rot": [0, -240, 18],
+   "color": "#ff7eb0",
+   "blend": 0.02,
+   "surface": "felt"
+  },
+  {
+   "shape": "ball",
+   "joint": "flower",
+   "size": [0.075, 0.035, 0.05],
+   "at": [0.142, 0.72, -0.014],
+   "rot": [0, -300, 18],
+   "color": "#ff7eb0",
+   "blend": 0.02,
+   "surface": "felt"
+  },
+  {
+   "shape": "ball",
+   "joint": "flower",
+   "size": [0.05, 0.04, 0.05],
+   "at": [0.1, 0.745, 0.06],
+   "color": "#ffd24a",
+   "blend": 0.01,
+   "surface": "felt"
+  }
+ ],
+ "joints": {
+  "flower": {
+   "pivot": [0.1, 0.68, 0.06],
+   "sway": 3
+  }
+ },
+ "paint": [
+  {
+   "type": "stripes",
+   "on": ["body", "arms"],
+   "color": "#357d47",
+   "axis": "around",
+   "scale": 3.2,
+   "amount": 0.3,
+   "wobble": 0,
+   "strength": 0.7
+  }
+ ],
+ "scatter": [
+  {
+   "shape": "spike",
+   "size": [0.007, 0.06],
+   "count": 70,
+   "color": "#fff6df",
+   "at": [0, 0.2, 0],
+   "within": [0.6, 0.42, 0.6],
+   "spacing": 0.1,
+   "surface": "vinyl",
+   "avoid": [
+    {
+     "at": [0, 0.2, 0.4],
+     "size": [0.24, 0.2, 0.3]
+    }
+   ]
+  }
+ ],
+ "face": {
+  "at": [0, 0.23],
+  "eyes": {
+   "size": [0.046, 0.06],
+   "gap": 0.27,
+   "color": "#14100e"
+  },
+  "mouth": {
+   "width": 0.075,
+   "y": -0.09,
+   "color": "#14100e",
+   "line": 0.014
+  },
+  "cheeks": {
+   "color": "#ff8a7a",
+   "gap": 0.4,
+   "size": 0.045
+  }
+ },
+ "arms": {
+  "at": [0.3, 0.06, 0],
+  "length": 0.46,
+  "r": [0.085, 0.09, 0.09],
+  "hand": "nub",
+  "end": 0.095
+ },
+ "legs": {
+  "at": [0.13, -0.58, 0],
+  "length": 0.24,
+  "r": [0.055, 0.05],
+  "foot": "shoe",
+  "surface": "clay",
+  "color": "#c9683f",
+  "end": 0.075
+ },
+ "props": {
+  "can": {
+   "on": "right",
+   "at": [0.02, 0.06, 0.1],
+   "rot": [0, 0, 24],
+   "surface": "metal",
+   "parts": [
+    {
+     "shape": "cylinder",
+     "size": [0.14, 0.22, 0.12],
+     "color": "#5aa7c9"
+    },
+    {
+     "shape": "path",
+     "points": [
+      [-0.1, -0.04, 0, 0.03],
+      [-0.24, 0.06, 0, 0.022],
+      [-0.32, 0.14, 0, 0.022]
+     ],
+     "color": "#5aa7c9"
+    },
+    {
+     "shape": "ball",
+     "size": [0.03, 0.055, 0.055],
+     "at": [-0.33, 0.15, 0],
+     "rot": [0, 0, -40],
+     "color": "#e2c25a",
+     "blend": 0.01
+    },
+    {
+     "shape": "torus",
+     "size": [0.1, 0.017],
+     "at": [0.13, 0.04, 0],
+     "rot": [90, 0, 0],
+     "color": "#5aa7c9",
+     "blend": 0.02
+    }
+   ]
+  },
+  "drops": {
+   "on": "float",
+   "at": [0.1, 0.92, 0.1],
+   "motion": "float",
+   "surface": "gloss",
+   "parts": [
+    {
+     "shape": "egg",
+     "size": [0.028, 0.045, 0.028],
+     "taper": 0.5,
+     "at": [-0.08, 0.04, 0],
+     "color": "#6cc6ff"
+    },
+    {
+     "shape": "egg",
+     "size": [0.028, 0.045, 0.028],
+     "taper": 0.5,
+     "at": [0.02, -0.02, 0],
+     "color": "#6cc6ff"
+    },
+    {
+     "shape": "egg",
+     "size": [0.028, 0.045, 0.028],
+     "taper": 0.5,
+     "at": [0.1, 0.06, 0],
+     "color": "#6cc6ff"
+    }
+   ]
+  }
+ },
+ "states": {
+  "watering": {
+   "label": "Self care",
+   "hands": {
+    "right": {
+     "at": [0.66, 0.62, 0.12],
+     "bend": [1, -0.6, 0]
+    },
+    "left": "rest"
+   },
+   "eyes": "happy",
+   "mouth": "smile",
+   "head": [0, 0, -3],
+   "props": [
+    {
+     "use": "can",
+     "at": [0, 0.1, 0.02]
+    },
+    {
+     "use": "drops",
+     "at": [0.28, 0.72, 0.1],
+     "scale": 0.7
+    }
+   ],
+   "motion": "sway"
+  }
+ }
+}

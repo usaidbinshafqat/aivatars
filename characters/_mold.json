@@ -1,0 +1,42 @@
+{
+ "id": "_mold",
+ "name": "Mold",
+ "about": "The blank starting point",
+ "surface": "clay",
+ "body": [
+  {
+   "shape": "egg",
+   "size": [0.42, 0.5, 0.38],
+   "taper": 0.1,
+   "at": [0, 0, 0],
+   "color": "#cfc8c0"
+  }
+ ],
+ "face": {
+  "at": [0, 0.1],
+  "eyes": {
+   "size": [0.042, 0.055],
+   "gap": 0.28
+  },
+  "mouth": {
+   "width": 0.075,
+   "y": -0.1
+  }
+ },
+ "arms": {
+  "at": [0.36, -0.06, 0.04],
+  "length": 0.5,
+  "r": [0.065, 0.06],
+  "hand": "mitten",
+  "color": "#cfc8c0"
+ },
+ "legs": {
+  "at": [0.16, -0.4, 0],
+  "length": 0.34,
+  "r": [0.075, 0.07],
+  "foot": "shoe",
+  "color": "#cfc8c0"
+ },
+ "props": {},
+ "states": {}
+}
