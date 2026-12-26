@@ -4,6 +4,8 @@ To add a character to an app: write a spec with the instructions below, run `npx
 
 For a matching set on one theme, run `npx aivatars pack "theme" --ask "<command that reads a prompt and prints the answer>"`, or call `createPack(theme, { ask })`.
 
+To put something in a character's hands, set `hold`: `<ai-avatar src hold="chai">`, or "hold" at the top level of the spec. `npx aivatars items` lists the ready made ones. For anything else, `npx aivatars item "a snow globe"` prints the instructions, and the answer goes to `avatar.hold` or the spec's "hold" as an object.
+
 It is not on npm yet. Until it is, install it with `npm install github:usaidbinshafqat/aivatars`, or use `npx github:usaidbinshafqat/aivatars` in place of `npx aivatars`.
 
 This file is generated from src/prompt.js by `npm run build`.
@@ -40,7 +42,7 @@ PROPS: {"myProp":{"on":mount,"at":[x,y,z],"rot":[..],"surface":"..","parts":[...
 
 STATES: these already work on every character: ready, thinking, working, needsYou, done, error, sleeping, listening. Do not repeat them. If you do name one, your fields are merged over it. They adapt to characters without legs. Add at least one new state that only this character would have, with its own prop:
 {"pouring":{"label":"Pouring","hands":{"right":"belly","left":"hip"},"legs":"tiptoe","eyes":"happy","mouth":"smile","turn":[0,4,-20],"head":[0,0,5],"gaze":[0.5,0.2],"props":["cup"],"joints":{"lid":{"rot":[0,0,-20]}},"motion":"sway"}}
-hands: rest, wave, up, cheer, out, hip, chin, cheek, mouth, brow, ear, belly, front, keys, tuck, or [x,y,z], or {"at":"cheek","offset":[x,y,z]}. legs: stand, sit, jump, curl, tiptoe. eyes: open, wide, squint, sad, angry, happy, closed, wink. mouth: smile, grin, open, o, flat, frown, wobble, smirk, rest. motion: idle, wave, sway, type, beckon, bounce, shiver, sleep, nod, float, dance. To hide a part in one state, give it a joint and slide it inside the body with move. zoom below 1 makes room for big props. turn leans the whole body, head tilts the head (or the body when there is no head).
+hands: rest, wave, up, cheer, out, hip, chin, cheek, mouth, brow, ear, belly, front, keys, tuck, hold, or [x,y,z], or {"at":"cheek","offset":[x,y,z]}. legs: stand, sit, jump, curl, tiptoe. eyes: open, wide, squint, sad, angry, happy, closed, wink. mouth: smile, grin, open, o, flat, frown, wobble, smirk, rest. motion: idle, wave, sway, type, beckon, bounce, shiver, sleep, nod, float, dance. To hide a part in one state, give it a joint and slide it inside the body with move. zoom below 1 makes room for big props. turn leans the whole body, head tilts the head (or the body when there is no head).
 
 WHAT MAKES ONE GOOD
 0. Before writing, name the three things people recognise this subject by. Each must be a part you can see in the outline: a snail needs its spiral shell, its eye stalks and its long flat foot.

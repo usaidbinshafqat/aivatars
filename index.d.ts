@@ -1,13 +1,21 @@
 export type Vec3 = [number, number, number];
-export interface Spec { name: string; about?: string; surface?: string | Record<string, unknown>; body: object[]; head?: { at: Vec3; parts: object[]; surface?: unknown }; arms?: object; legs?: object; face?: object; paint?: object[]; scatter?: object[]; joints?: Record<string, object>; props?: Record<string, object>; states?: Record<string, object>; fit?: object; frame?: object; [key: string]: unknown }
+export interface Spec { name: string; about?: string; surface?: string | Record<string, unknown>; body: object[]; head?: { at: Vec3; parts: object[]; surface?: unknown }; arms?: object; legs?: object; face?: object; paint?: object[]; scatter?: object[]; joints?: Record<string, object>; props?: Record<string, object>; states?: Record<string, object>; hold?: string | Item; fit?: object; frame?: object; [key: string]: unknown }
 export interface Problem { path: string; message: string }
 export interface Validation { ok: boolean; errors: Problem[] }
 export class AvatarElement extends HTMLElement {
-  spec: Spec; state: string; readonly states: { id: string; label: string }[];
+  spec: Spec; state: string;
+  /** An item name such as "chai", or an item object. null goes back to the character's own, "none" empties the hands. */
+  get hold(): string | Item | null; set hold(item: string | Item | null); readonly states: { id: string; label: string }[];
   load(spec: Spec): Validation; turn(radians: number): void;
   snapshot(options?: { size?: number; state?: string; background?: string }): Promise<Blob>;
   sheet(options?: { cell?: number; columns?: number; background?: string }): Promise<{ blob: Blob; map: Record<string, { x: number; y: number; w: number; h: number }> }>;
 }
+export interface Item { id?: string; label: string; words?: string[]; hands?: 1 | 2; pose?: string; grip?: number; on?: string; at?: Vec3; rot?: Vec3; scale?: number; surface?: string | Record<string, unknown>; parts: object[] }
+export const ITEMS: Record<string, Item>;
+export function findItem(text: string): Item | undefined;
+export function buildItemPrompt(idea: string): string;
+export function readItem(answer: string | object): Validation & { item?: Item };
+export function validateItem(item: unknown): Validation;
 export function define(tag?: string): void;
 export function validate(spec: unknown): Validation;
 export function fromSeed(n: number | string): Spec;

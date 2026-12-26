@@ -19,6 +19,6 @@ export const MOUTHS = { // w width, c curve (+ smile), o open, v wave, k skew
   frown: { w: 0.85, c: -0.8 }, wobble: { w: 0.95, c: -0.35, v: 1 }, smirk: { w: 0.8, c: 0.6, k: 0.6 }, rest: { w: 0.6, c: 0.55 },
 };
 export const LEGS = ['stand', 'sit', 'jump', 'curl', 'tiptoe'];
-export const ANCHORS = ['rest', 'wave', 'up', 'cheer', 'out', 'hip', 'chin', 'cheek', 'mouth', 'brow', 'ear', 'belly', 'front', 'keys', 'tuck'];
+export const ANCHORS = ['rest', 'wave', 'up', 'cheer', 'out', 'hip', 'chin', 'cheek', 'mouth', 'brow', 'ear', 'belly', 'front', 'keys', 'tuck', 'hold'];
 export const MOTIONS = ['idle', 'wave', 'sway', 'type', 'beckon', 'bounce', 'shiver', 'sleep', 'nod', 'float', 'dance'];
 export const EYE_NAMES = Object.keys(EYES), MOUTH_NAMES = Object.keys(MOUTHS);

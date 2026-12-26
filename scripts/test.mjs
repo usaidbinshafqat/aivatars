@@ -24,5 +24,12 @@ const bad = M.validate({ name: '', body: [{ shape: 'blob' }], states: { x: { han
   const r = M.readCrew('Sure!\n```json\n' + JSON.stringify(crew) + '\n```', 't'); assert.deepEqual(r.errors, []); assert.ok(M.validatePack(r.pack).ok); assert.ok(r.pack.characters.every((c) => c.states.cheer)); assert.equal(M.readCrew({ ...crew, characters: [crew.characters[0], { ...crew.characters[1], body: [{ shape: 'blob' }] }, crew.characters[2]] }).pack.characters.length, 2);
   for (const x of ['hello', JSON.stringify(crew).slice(0, 900), {}, { characters: [null] }, { ...crew, palette: 3 }]) assert.equal(M.readCrew(x).ok, false); assert.ok(M.readCrew(p).ok);
 }
+{ // things to hold
+  for (const [k, x] of Object.entries(M.ITEMS)) { const v = M.validateItem(x); assert.ok(v.ok, k + JSON.stringify(v.errors)); assert.equal(M.findItem(k), x); assert.equal(M.findItem(x.label), x, x.label); }
+  for (const [say, id] of [['hold my iPad', 'tablet'], ['a cup of tea', 'chai'], ['bubble tea', 'boba'], ['Chai!', 'chai'], ['mechanical keyboard', 'keyboard'], ['car keys', 'key'], ['magnifying glass', 'magnifier'], ['two donuts', 'donut'], ['a kite', undefined], ['steak', undefined], ['', undefined], ['constructor', undefined]]) assert.equal(M.findItem(say)?.id, id, say);
+  const it = { label: 'Kite', hands: 1, parts: [{ shape: 'box', size: [0.3, 0.3, 0.03], color: '#ff0000' }] }; assert.ok(M.readItem('Sure\n```json\n' + JSON.stringify(it) + '\n```').ok); assert.match(M.buildItemPrompt('a kite'), /Make this item: a kite/);
+  for (const x of ['no', '{"label":', null, {}, { ...it, label: '' }, { ...it, hands: 3 }, { ...it, parts: [{ shape: 'blob', size: 1 }] }, { ...it, rot: 'x' }]) assert.equal(M.readItem(x).ok, false, JSON.stringify(x));
+  assert.ok(M.validate({ ...M.MOLD, hold: 'chai' }).ok); assert.ok(M.validate({ ...M.MOLD, hold: it }).ok); assert.equal(M.validate({ ...M.MOLD, hold: 'a kite' }).ok, false); assert.equal(M.validate({ ...M.MOLD, hold: 7 }).ok, false);
+}
 if (fs.existsSync('packs')) for (const f of fs.readdirSync('packs')) { const v = M.validatePack(JSON.parse(fs.readFileSync('packs/' + f))); assert.ok(v.ok, f + JSON.stringify(v.errors)); }
 console.log(`ok: ${fs.readdirSync('characters').length} specs valid, ${M.COMBINATIONS.toLocaleString()} combinations, ${seen.size} numbers tested unique, prompt ${M.PROMPT.length} chars`);

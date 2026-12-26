@@ -48,6 +48,27 @@ import { fromSeed } from 'aivatars';
 const spec = fromSeed(user.id);
 ```
 
+## Give it something to hold
+
+```html
+<ai-avatar src="/dragon.json" hold="chai"></ai-avatar>
+```
+
+<img src="docs/hold.jpg" alt="Characters holding chai, a tablet, a camera, a guitar and an umbrella">
+
+40 things are ready made, and each one fits any character. It uses the free hand, or both for big things, and keeps hold of it from pose to pose. A pose that needs that hand for something else, such as typing, wins. `npx github:usaidbinshafqat/aivatars items` lists them, and everyday words work too, so `hold="cup of tea"` finds the chai.
+
+For anything else, have a model make it:
+
+```js
+import { buildItemPrompt, readItem } from 'aivatars';
+
+const { ok, item, errors } = readItem(await yourModel(buildItemPrompt('a snow globe')));
+if (ok) document.querySelector('ai-avatar').hold = item;
+```
+
+It can also live in the character file, as `"hold": "chai"` or `"hold": { ...item }`. That is the way to do it in the iOS, Android and Windows views.
+
 ## Let any AI make one
 
 The easy way: open [the website](https://aivatars.usaid.sh/#make), copy the prompt into Claude, ChatGPT, Gemini or whatever you use, and paste the answer back.
@@ -110,8 +131,8 @@ The native views are thin wrappers around `player.html`, one file that works off
 
 | | |
 | --- | --- |
-| Attributes | `src`, `seed`, `state`, `paused`, `quality` (0.3 to 1) |
-| Properties | `spec`, `state`, `states` |
+| Attributes | `src`, `seed`, `state`, `hold`, `paused`, `quality` (0.3 to 1) |
+| Properties | `spec`, `state`, `states`, `hold` (a name or an item) |
 | Methods | `load(spec)`, `snapshot()`, `sheet()`, `turn(radians)` |
 | Events | `ready`, `invalid` |
 

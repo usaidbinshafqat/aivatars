@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { V, rad, clamp, Limb, Face, hands, feet, scatter, skinned, buildParts } from './rig.js';
 import { makeMaterial, resolveSurface } from './surfaces.js';
 import { hitFront, v3 } from './sdf.js';
-import { PROPS } from './props.js';
+import { PROPS } from './props.js'; import { findItem } from './items.js';
 import { STATES, EYES, MOUTHS } from './states.js';
 
 const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a?.[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) ? merge(a[k], b[k]) : b[k]; return o; };
@@ -42,7 +42,7 @@ export class Avatar {
     this.coreLow = bodyB.coreBox.min.y; this.box = new THREE.Box3(); [...bodyB.parts, ...(headB?.parts ?? [])].forEach((p) => p.cut || this.box.union(p.box));
     if (f) { const skin = (c) => makeMaterial({ type: 'rubber' }, [], { color: c ?? spec.body[0].color }).skin; this.face = new Face(f, faceField, furLen, skin); const g = this.face.group; if (head) { g.position.set(-hp[0], -hp[1], -hp[2]); headGroup.add(g); } else pivot.add(g); }
     this.limbs(spec, surf, paintFor, quality); this.measure(f, faceCore, hp, head);
-    this.pose = null; this.setState('ready', { instant: true });
+    this.pose = null; this.give(spec.hold); this.setState('ready', { instant: true });
   }
   cheeks(f) { const c = f.cheeks, z = 0; return [-1, 1].map((s) => ({ type: 'patch', color: c.color ?? '#ff7a6b', at: [f.at[0] + (s * (c.gap ?? (f.eyes?.gap ?? 0.3) * 1.75)) / 2, f.at[1] + (c.y ?? -0.09), z], size: [c.size ?? 0.07, (c.size ?? 0.07) * 0.8, 9], soft: 0.75, strength: c.strength ?? 0.75 })); }
   limbs(spec, surf, paintFor, quality) {
@@ -74,6 +74,7 @@ export class Avatar {
         cheer: () => [a.x + s * L * 0.85, a.y + L * 0.3, a.z + L * 0.1], out: () => [a.x + s * L * 0.95, a.y + 0.02, a.z + L * 0.15], hip: () => { const y = a.y - L * 0.52; return [s * (side(s, y, a.z) + hr * 0.7), y, a.z + 0.06]; },
         chin: () => sf(fx + s * gap * 0.3, my - 0.08 - hr), cheek: () => sf(fx + s * gap * 0.95, fy - 0.1), mouth: () => sf(fx + s * 0.05, my - 0.02), brow: () => sf(fx + s * gap * 0.62, fy + 0.13 + hr),
         ear: () => [s * (m.earX + hr * 0.8), m.earY - 0.03, m.headZ + 0.1], belly: () => { const q = sf(s * Math.max(0.12, hr * 1.6), m.bellyY); q[2] = Math.max(q[2], (this.spec.fit?.bellyZ ?? -9) + hr); return q; }, front: () => [s * 0.14, m.bellyY, m.bellyZ + 0.2],
+        hold: () => { const x = a.x + s * L * 0.42, y = a.y - L * 0.3; return [x, y, Math.max(a.z + L * 0.5, (hitFront(S, x, y) ?? -9) + hr)]; },
         keys: () => [s * 0.13 + 0.05, m.bellyY - 0.06, m.bellyZ + 0.2], tuck: () => sf(s * 0.1 - 0.02, my - 0.14 - hr, hr * 1.1),
       };
       return (table[name] ?? table.rest)();
@@ -91,7 +92,7 @@ export class Avatar {
     Object.entries({ x: mx + (lie ? 0.14 + this.frame.y * 0.9 : 0), y: lie ? layY : y, z: mz, rx: rad(rx), ry: rad(ry), rz: rad(rz) + lie * rad(72), hx: rad(hx), hy: rad(hy), hz: rad(hz), sq: st.squash ?? 1, zoom: st.zoom ?? 1, open: E.open, happy: E.happy, shut: E.shut, brow: st.brow ?? E.brow, wink: E.wink, gx: st.gaze?.[0] ?? 0, gy: st.gaze?.[1] ?? 0, mw: M.w ?? 1, mc: M.c ?? 0, mo: M.o ?? 0, mv: M.v ?? 0, mk: M.k ?? 0 }).forEach(([k, v]) => set(k, v));
     for (const n of ['right', 'left']) {
       const A = this.arms[n]; if (A) { const h = st.hands?.[n] ?? 'rest', o = typeof h === 'string' ? { at: h } : Array.isArray(h) ? { at: h } : h, a = Array.isArray(o.at) ? o.at : this.anchor(o.at ?? 'rest', A.side), off = v3(o.offset); a.forEach((v, i) => set(`${n}H${i}`, v + off[i]));
-        const b = o.bend ?? ({ hip: [1, 0.1, -0.35], chin: [0.9, -0.8, 0.5], brow: [1, 0.2, 0.3], ear: [1, -0.5, 0.2], wave: [0.6, -1, 0.1], up: [1, -0.2, 0], cheer: [0.4, -1, 0], keys: [0.9, -0.6, 0.1], belly: [1, -0.5, 0.2] }[o.at] ?? [1, -0.35, -0.1]); b.forEach((v, i) => set(`${n}B${i}`, i ? v : v * A.side)); }
+        const b = o.bend ?? ({ hip: [1, 0.1, -0.35], chin: [0.9, -0.8, 0.5], brow: [1, 0.2, 0.3], ear: [1, -0.5, 0.2], wave: [0.6, -1, 0.1], up: [1, -0.2, 0], hold: [1, -0.7, -0.1], cheer: [0.4, -1, 0], keys: [0.9, -0.6, 0.1], belly: [1, -0.5, 0.2] }[o.at] ?? [1, -0.35, -0.1]); b.forEach((v, i) => set(`${n}B${i}`, i ? v : v * A.side)); }
       const g = this.legs[n]; if (g) {
         const s = g.side, L = g.len, foot = { stand: [s * 0.03, -L, 0.02, 0], tiptoe: [s * 0.02, -L, 0, 0.5], sit: [s * L * 0.28, -L * 0.18, L * 0.92, -1.1], jump: s > 0 ? [L * 0.55, -L * 0.62, -L * 0.45, 0.9] : [-L * 0.3, -L * 0.93, L * 0.1, 0.35], curl: [s * 0.05 + 0.02, -L * 0.8, L * 0.42, 0.25] }[legs] ?? st.legs?.[n] ?? [0, -L, 0, 0];
         set(`${n}F0`, g.at.x + foot[0]); set(`${n}F1`, g.at.y + foot[1]); set(`${n}F2`, g.at.z + foot[2]); set(`${n}FP`, foot[3] ?? 0);
@@ -99,14 +100,15 @@ export class Avatar {
     }
     // step back when something held up high, or a laptop, would leave the frame
     const half = this.frame.size / 2, uses = (st.props ?? []).map((q) => (typeof q === 'string' ? { use: q } : q)).map((q) => ({ on: (this.spec.props?.[q.use] ?? PROPS[q.use])?.on ?? 'right', ...q })); let need = 0;
-    for (const q of uses) { if ((q.on === 'right' || q.on === 'left') && p[`${q.on}H1`] !== undefined) need = Math.max(need, y + p[`${q.on}H1`] + 0.42 - this.frame.y, Math.abs(p[`${q.on}H0`]) + 0.2); if (q.on === 'lap') need = Math.max(need, 0.66); }
+    for (const q of uses) { if (q.use === this.held?.use) continue; if ((q.on === 'right' || q.on === 'left') && p[`${q.on}H1`] !== undefined) need = Math.max(need, y + p[`${q.on}H1`] + 0.42 - this.frame.y, Math.abs(p[`${q.on}H0`]) + 0.2); if (q.on === 'lap') need = Math.max(need, 0.66); }
+    const H = this.held; if (H && uses.some((q) => q.use === H.use)) { const n = uses.find((q) => q.use === H.use), one = n.on === 'left' || n.on === 'right'; if (p.rightH1 !== undefined) need = Math.max(need, y + (one ? p[`${n.on}H1`] : p.rightH1) + (n.at?.[1] ?? 0) + H.b.max.y + 0.08 - this.frame.y, (one ? Math.abs(p[`${n.on}H0`]) : 0) + Math.max(Math.abs(H.b.min.x), Math.abs(H.b.max.x)) + 0.12); }
     if (need > half) p.zoom = Math.min(p.zoom, half / need);
     for (const J of this.jointMap.values()) { const j = st.joints?.[J.name] ?? st.joints?.[J.short] ?? {}, own = !!st.joints?.[J.name], s = own ? 1 : J.side, r = v3(j.rot), q = v3(j.move); set(`j${J.name}0`, rad(r[0])); set(`j${J.name}1`, rad(r[1]) * s); set(`j${J.name}2`, rad(r[2]) * s); set(`m${J.name}0`, q[0] * s); set(`m${J.name}1`, q[1]); set(`m${J.name}2`, q[2]); }
     return p;
   }
   setState(name, { instant = false } = {}) {
-    const st = typeof name === 'object' ? merge(STATES.ready, name) : this.states[name]; if (!st) throw new Error(`Unknown state "${name}". Available: ${Object.keys(this.states).join(', ')}`);
-    this.state = typeof name === 'string' ? name : 'custom'; this.st = st; this.goal = this.target(st); this.since = this.time;
+    let st = typeof name === 'object' ? merge(STATES.ready, name) : this.states[name]; if (typeof name === 'object') this.raw = name; if (!st) throw new Error(`Unknown state "${name}". Available: ${Object.keys(this.states).join(', ')}`);
+    st = this.holding(st); this.state = typeof name === 'string' ? name : 'custom'; this.st = st; this.goal = this.target(st); this.since = this.time;
     if (instant || !this.pose) { this.pose = { ...this.goal }; this.vel = {}; for (const k in this.pose) this.vel[k] = 0; this.since = -9; }
     const want = (st.props ?? []).map((p) => (typeof p === 'string' ? { use: p } : p)), keys = new Set(want.map((p) => JSON.stringify(p)));
     for (const [k, p] of this.props) p.want = keys.has(k) ? 1 : 0;
@@ -114,10 +116,28 @@ export class Avatar {
     if (instant) for (const p of this.props.values()) p.k = p.want;
     return this;
   }
+  // Puts something in the hands and keeps it there across states: an item name, one of the spec's own props, or an item object. Nothing empties them.
+  give(item) {
+    const d = typeof item === 'string' ? (item === 'none' ? null : this.spec.props?.[item] ?? findItem(item) ?? null) : item ?? null; if (d === (this.held?.d ?? null)) return this; this.held = null;
+    if (d) { this.heldIds ??= new Map(); if (!this.heldIds.has(d)) this.heldIds.set(d, 'held:' + this.heldIds.size); const use = this.heldIds.get(d), g = this.propMesh(use, d), b = new THREE.Box3(), rot = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...v3(d.rot).map(rad))); g.traverse((o) => { if (o.geometry) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(rot)); } });
+      const z = b.getSize(V()), s = Math.min(d.scale ?? 1, 1.05 / Math.max(z.x, z.y, z.z, 0.01)); b.min.multiplyScalar(s); b.max.multiplyScalar(s); this.held = { d, use, s, b, two: d.hands === 2 }; }
+    if (this.pose) this.setState(this.state === 'custom' ? this.raw : this.state); return this;
+  }
+  // Works the held item into a state. A state that needs both hands, or lies down, keeps its own pose.
+  holding(st) {
+    const H = this.held; if (!H || st.lie) return st; const on = (st.props ?? []).map((q) => q.on ?? (this.spec.props?.[q.use ?? q] ?? PROPS[q.use ?? q])?.on ?? 'right'), busy = (n) => on.includes(n) || on.includes('lap') || on.includes('front'), at = v3(H.d.at), rot = v3(H.d.rot), props = st.props ?? [];
+    const calmer = ['wave', 'beckon'].includes(st.motion) ? 'sway' : st.motion;
+    if (H.two) { if (busy('left') || busy('right')) return st; const lap = H.d.on === 'lap', mid = this.m.bellyY + (lap ? -0.14 : 0.05), dy = this.headGroup ? 0 : clamp(this.m.my - 0.05 - H.b.max.y - at[1] - mid, -0.3, 0), w = H.d.grip ?? clamp((H.b.max.x - H.b.min.x) / 2, 0.1, 0.36); return { ...st, motion: calmer, hands: lap ? { left: { at: 'keys', offset: [0, dy, 0] }, right: { at: 'keys', offset: [0, dy, 0] } } : { left: { at: 'front', offset: [0.14 - w, dy, 0] }, right: { at: 'front', offset: [w - 0.14, dy, 0] } }, props: [...props, { use: H.use, on: lap ? 'lap' : 'hands', at: lap ? [at[0], at[1] + dy, at[2]] : at, rot, scale: H.s / (H.d.scale ?? 1) }] }; }
+    const free = ['left', 'right'].filter((n) => !busy(n)); if (!free.length) return st; const rank = (n) => { const h = st.hands?.[n] ?? 'rest'; return h === 'rest' ? 0 : ['hip', 'belly'].includes(h) ? 1 : 2; }, n = free.sort((a, b) => rank(a) - rank(b))[0], m = n === 'left' ? -1 : 1;
+    return { ...st, motion: n === 'right' ? calmer : st.motion, hands: { ...st.hands, [n]: H.d.pose ?? 'hold' }, props: [...props, { use: H.use, on: n, at: [at[0] * m, at[1], at[2]], rot: [rot[0], rot[1] * m, rot[2] * m], scale: H.s / (H.d.scale ?? 1) }] };
+  }
+  propMesh(use, d) {
+    this.propCache ??= new Map(); let mesh = this.propCache.get(use);
+    if (!mesh) { mesh = new THREE.Group(); buildParts(d.parts, { surface: d.surface ?? 'vinyl', paint: d.paint ?? [], quality: this.quality }).objects.forEach((o) => mesh.add(o)); this.propCache.set(use, mesh); } return mesh;
+  }
   makeProp(w) {
-    const own = this.spec.props?.[w.use], d = own ?? PROPS[w.use]; if (!d) { console.warn(`aivatars: no prop called "${w.use}"`); return null; }
-    this.propCache ??= new Map(); let mesh = this.propCache.get(w.use);
-    if (!mesh) { mesh = new THREE.Group(); buildParts(d.parts, { surface: d.surface ?? 'vinyl', paint: d.paint ?? [], quality: this.quality }).objects.forEach((o) => mesh.add(o)); this.propCache.set(w.use, mesh); } else mesh = mesh.clone();
+    const d = this.held?.use === w.use ? this.held.d : this.spec.props?.[w.use] ?? PROPS[w.use]; if (!d) { console.warn(`aivatars: no prop called "${w.use}"`); return null; }
+    const mesh = this.propMesh(w.use, d).clone();
     const g = new THREE.Group(), on = w.on ?? d.on ?? 'right', at = v3(w.at ?? d.at), rot = v3(w.rot ?? d.rot).map(rad), s = (w.scale ?? 1) * (d.scale ?? 1); g.add(mesh); mesh.rotation.set(...rot);
     (['pillow', 'ground', 'float', 'dream'].includes(on) ? this.root : ['ears', 'top', 'face'].includes(on) && this.headGroup ? this.headGroup : this.body).add(g);
     return { g, on, at, s, k: 0, v: 0, want: 1, motion: w.motion ?? d.motion };
@@ -127,6 +147,7 @@ export class Avatar {
     if (p.on === 'right' || p.on === 'left') { const A = this.arms[p.on]; if (A) { const e = A.end.position; bx = e.x; by = e.y; bz = e.z; } else { bx = (p.on === 'right' ? 1 : -1) * (m.earX + 0.12); by = m.bellyY; bz = 0.2; } }
     else if (p.on === 'ears') { s *= m.earX / 1.0; sy = Math.max(0.75, (m.top - m.earY) / (m.earX * 1.12)); by = m.earY - hp[1]; bz = m.headZ - hp[2]; bx = -hp[0]; }
     else if (p.on === 'top') { by = m.top - hp[1]; } else if (p.on === 'face') { bx = m.fx - hp[0]; by = m.fy - hp[1]; bz = (this.face?.mz ?? 0.4) - hp[2]; }
+    else if (p.on === 'hands') { const A = this.arms; if (A.left && A.right) { const l = A.left.end.position, r = A.right.end.position; bx = (l.x + r.x) / 2; by = (l.y + r.y) / 2 + 0.05; bz = Math.max((l.z + r.z) / 2 + 0.03, m.bellyZ - (this.held?.b.min.z ?? 0) + 0.02); } else { by = m.bellyY; bz = m.bellyZ + 0.2; } }
     else if (p.on === 'front') { by = m.bellyY; bz = m.bellyZ + 0.2; }
     else if (p.on === 'lap') { bx = 0.06; by = m.bellyY - 0.14; bz = m.bellyZ + 0.24; }
     else if (p.on === 'ground') { by = this.frame.low; }
@@ -165,5 +186,5 @@ export class Avatar {
     this.face?.update(D); for (const p of this.props.values()) this.placeProp(p, D, still ? 0 : t);
   }
   settle() { const g = this.goal; for (const k in g) { this.pose[k] = g[k]; this.vel[k] = 0; } for (const p of this.props.values()) { p.k = p.want; p.v = 0; } this.update(1e-4, { still: true }); }
-  dispose() { const seen = new Set(); this.root.traverse((o) => { if (o.geometry) seen.add(o.geometry); [].concat(o.material ?? []).forEach((m) => seen.add(m)); }); seen.forEach((o) => o.dispose()); this.root.removeFromParent(); }
+  dispose() { const seen = new Set(), all = new THREE.Group(); this.propCache?.forEach((m) => all.add(m)); for (const r of [this.root, all]) r.traverse((o) => { if (o.geometry) seen.add(o.geometry); [].concat(o.material ?? []).forEach((m) => seen.add(m)); }); seen.forEach((o) => o.dispose()); this.root.removeFromParent(); }
 }

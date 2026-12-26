@@ -1,5 +1,5 @@
 // The showcase page. Characters come from characters.json and packs.json, everything 3D from engine.js.
-import { fromSeed, validate, MOLD, SURFACES, STATES, PROPS, buildPrompt, buildCrewPrompt, readCrew } from './engine.js';
+import { fromSeed, validate, MOLD, SURFACES, STATES, ITEMS, findItem, buildItemPrompt, readItem, buildPrompt, buildCrewPrompt, readCrew } from './engine.js';
 const $ = (i) => document.getElementById(i), el = (t, p = {}, ...kids) => { const e = Object.assign(document.createElement(t), p); e.append(...kids); return e; }, fmt = (n) => Number(n).toLocaleString('en-US'), pick = (a) => a[Math.floor(Math.random() * a.length)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const [cast, packs] = await Promise.all(['characters.json', 'packs.json'].map(async (f) => (await fetch(f)).json()));
@@ -12,15 +12,15 @@ const problems = (v, n = 8) => v.errors.slice(0, n).map((x) => `${x.path}: ${x.m
 const seen = (e, on, off, margin = '0px') => { const io = new IntersectionObserver(([x]) => (x.isIntersecting ? on() : off?.()), { rootMargin: margin }); io.observe(e); };
 
 /* hero */
-const stage = el('ai-avatar'); $('well').append(stage); let spec, touring = !calm, tourId = 0, heroSeen = true;
+const stage = el('ai-avatar'); $('well').append(stage); let spec, held = null, touring = !calm, tourId = 0, heroSeen = true;
 seen($('top'), () => { heroSeen = true; }, () => { heroSeen = false; });
 function pose(id) { if (!stage.states.length && id !== 'ready') return; stage.state = id; const s = stage.states.find((x) => x.id === id); $('say').textContent = LINES[id] ?? `${s?.label ?? id}! It is my own move.`; if (!calm) { $('say').classList.remove('pop'); void $('say').offsetWidth; $('say').classList.add('pop'); } const b = [...$('poses').children].find((x) => x.dataset.id === id); press($('poses'), b); if (b && heroSeen) $('poses').scrollTo({ left: b.offsetLeft - $('poses').clientWidth / 2 + b.clientWidth / 2, behavior: calm ? 'auto' : 'smooth' }); }
 function show(s, { scroll } = {}) {
-  const v = validate(s); if (!v.ok) return v; spec = s; const c = hue(s); $('wipe').getAnimations().forEach((a) => a.cancel()); $('wipe').style.background = c;
+  const v = validate(s); if (!v.ok) return v; const h = typeof s.hold === 'string' ? findItem(s.hold) : s.hold; if (h && !s.props?.[s.hold]) { const { hold, ...rest } = s; s = rest; held = h; } spec = s; const c = hue(s); $('wipe').getAnimations().forEach((a) => a.cancel()); $('wipe').style.background = c;
   if (calm) document.documentElement.style.setProperty('--c', c); else $('wipe').animate([{ clipPath: 'circle(0 at 50% 60%)' }, { clipPath: 'circle(150% at 50% 60%)' }], { duration: 520, easing: 'ease-in', fill: 'forwards' }).finished.then(() => document.documentElement.style.setProperty('--c', c)).catch(() => {});
-  $('big').textContent = s.name; $('big').style.fontSize = s.name.length > 7 ? `min(${Math.round(190 / s.name.length)}vw, ${Math.round(1900 / s.name.length)}px)` : ''; $('about').textContent = s.about ?? ''; $('jobname').textContent = s.name; if ($('specbox').open) $('spec').value = pretty(s); stage.angle = 0; stage.state = 'ready'; stage.load(s);
+  $('big').textContent = s.name; $('big').style.fontSize = s.name.length > 7 ? `min(${Math.round(190 / s.name.length)}vw, ${Math.round(1900 / s.name.length)}px)` : ''; $('about').textContent = s.about ?? ''; $('jobname').textContent = s.name; if ($('specbox').open) $('spec').value = pretty(file()); stage.angle = 0; stage.state = 'ready'; stage.load(s); hand(held, true);
   $('poses').replaceChildren(...own(s).map(([k, x]) => [k, x.label ?? k, 1]).concat(Object.entries(STATES).map(([k, x]) => [k, x.label])).map(([k, l, o]) => { const b = el('button', { className: 'b' + (o ? ' own' : ''), textContent: l, onclick: () => { touring = false; pose(k); } }); b.dataset.id = k; return b; })); pose('ready');
-  if (scroll) $('top').scrollIntoView(); if (cast.includes(s)) history.replaceState(null, '', '#' + s.id); worker.dirtySpec = true; if (jobSeen) dress(); return v;
+  if (scroll) $('top').scrollIntoView(); if (cast.includes(s)) history.replaceState(null, '', '#' + s.id); worker.dirtySpec = true; if (jobSeen) dress(); if (handsSeen) hander.load(s); return v;
 }
 stage.addEventListener('ready', () => { $('wait')?.remove(); const my = ++tourId, order = [own(spec)[0]?.[0], 'thinking', 'done', 'sleeping', 'ready'].filter(Boolean); let i = 0; const go = () => { if (my !== tourId || !touring) return; if (heroSeen && !document.hidden) pose(order[i++ % order.length]); setTimeout(go, 3600); }; setTimeout(go, 2600); });
 const step = (d) => { const i = cast.indexOf(spec); show(cast[(i + d + cast.length) % cast.length]); }; $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
@@ -30,8 +30,24 @@ well.onpointerup = () => { if (drag && drag.t <= 5) { touring = false; const k =
 /* cast wall */
 for (const s of cast) { const [, o] = own(s)[0], b = el('button', { className: 'card', onclick: () => { touring = !calm; show(s, { scroll: true }); } }, el('img', { src: `posters/${s.id}-pose.webp`, alt: s.about, loading: 'lazy' }), el('span', { textContent: s.name }), el('small', { textContent: o.label })); b.style.background = HUES[s.id]; $('castgrid').append(b); }
 
+/* hands: whatever you pick goes to the character everywhere on the page */
+const hander = $('hander'), shelfItems = Object.values(ITEMS), file = () => (held ? { ...spec, hold: ITEMS[held.id] === held ? held.id : held } : spec);
+function hand(item, quiet) {
+  held = item; for (const a of [stage, hander, worker]) a.hold = item ? (ITEMS[item.id] === item ? item.id : item) : null;
+  $('heldname').textContent = item ? item.label : 'Empty hands'; press($('items'), $('items').children[shelfItems.indexOf(item)]); $('empty').hidden = $('holdcode').hidden = !item; if ($('specbox').open) $('spec').value = pretty(file()); if (quiet) return;
+  fixer($('itemfix')); $('itemform').hidden = true; $('itemmsg').textContent = item ? `${spec.name} has ${/^(chai|coffee|popcorn|bubble tea|pizza|ice cream|flowers)$/i.test(item.label) ? 'the' : 'a hold of the'} ${item.label.toLowerCase()}.` : `${spec.name} has its hands free.`; hander.state = pick(['ready', 'thinking', 'listening']); if (innerWidth < 860 && item) $('hands').scrollIntoView();
+}
+const unknown = (t) => { $('itemtitle').textContent = t ? `No ${t} on the shelf yet` : 'Make a new item'; $('itemform').hidden = false; $('itemmsg').textContent = ''; };
+shelfItems.forEach((it, i) => { const im = el('i'); im.style.backgroundPosition = `${-(i % 8) * 68}px ${-Math.floor(i / 8) * 68}px`; $('items').append(el('button', { type: 'button', onclick: () => hand(held === it ? null : it) }, im, it.label)); });
+const wanted = () => $('want').value.trim().replace(/^(please )?(hold|holding|give (it|him|her|them)|hand (it|him|her|them))\s+/i, '').replace(/^(a|an|the|some|my)\s+/i, '');
+$('holdform').onsubmit = (e) => { e.preventDefault(); const t = wanted(); if (!t) return $('want').focus(); const it = findItem(t); if (it) hand(it); else unknown(t); };
+$('other').onclick = () => { unknown(findItem(wanted()) ? '' : wanted()); $('want').focus(); }; $('empty').onclick = () => hand(null);
+$('copyitem').onclick = (e) => copy(e.currentTarget, buildItemPrompt(wanted() || 'surprise me with something fun to hold'));
+$('itemform').onsubmit = (e) => { e.preventDefault(); fixer($('itemfix')); const t = $('itemanswer').value.trim(), note = (x) => { $('itemmsg').textContent = x; }; if (!t) return note('Paste the answer from your AI first.'); const r = readItem(t); if (r.errors[0]?.path === 'json') return note(broken(r.errors[0].message)); if (!r.ok) { note(problems(r)); return fixer($('itemfix'), r.errors); } $('itemanswer').value = ''; delete r.item.id; hand(r.item); };
+$('holdcode').onclick = (e) => copy(e.currentTarget, ITEMS[held.id] === held ? `<ai-avatar src="/${spec.id ?? 'character'}.json" hold="${held.id}"></ai-avatar>` : `document.querySelector('ai-avatar').hold = ${JSON.stringify(held)};`);
+
 /* the job: one live character, mirrored on three screens */
-const worker = $('worker'); let jobSeen = false, run = 0, jobNo = 0;
+const worker = $('worker'); let jobSeen = false, handsSeen = false, run = 0, jobNo = 0;
 const JOBS = [
   [['ready', 'Ready'], ['listening', 'Listening', '>Book me a table for two on Friday at 8'], ['thinking', 'Thinking', 'Checking your calendar first.'], ['working', 'Working', 'Comparing 14 places near you.'], ['needsYou', 'Needs you', 'Garden or window seat?', ['Garden', 'Window']], ['done', 'Done', 'Booked. Friday, 8:00 pm.']],
   [['ready', 'Ready'], ['listening', 'Listening', '>The login test is failing again'], ['thinking', 'Thinking', 'Reading the last 3 changes.'], ['error', 'Error', 'Found it. A token expires too early.'], ['working', 'Working', 'Writing the fix and a test.'], ['needsYou', 'Needs you', 'Open a pull request?', ['Yes', 'Show me first']], ['done', 'Done', 'All 212 tests pass.']],
@@ -93,14 +109,15 @@ $('oneform').onsubmit = (e) => { e.preventDefault(); fixer($('fix')); const t = 
   delete s.id; const v = show(s, { scroll: true }); if (v.ok) { touring = !calm; $('answer').value = ''; say(`${s.name} is on stage.`); } else { say(problems(v)); fixer($('fix'), v.errors); } };
 $('crewform').onsubmit = (e) => { e.preventDefault(); fixer($('crewfix')); const t = $('crewanswer').value.trim(); if (!t) return packsay('Paste the answer from your AI first.'); const r = readCrew(t, $('theme').value.trim() || undefined); if (!r.ok) { if (r.errors[0].path === 'json') return packsay(broken(r.errors[0].message)); packsay(problems(r)); return fixer($('crewfix'), r.errors); }
   const { failed, ...pack } = r.pack; addPack(pack, true).scrollIntoView(); $('crewanswer').value = ''; packsay(`${pack.name} is ready.${failed ? ` Left out: ${failed.map((f) => f.name).join(', ')}.\n${problems(r, 4)}` : ''}`); if (failed) fixer($('crewfix'), r.errors); };
-$('specbox').ontoggle = () => { if ($('specbox').open) $('spec').value ||= pretty(spec); };
+$('specbox').ontoggle = () => { if ($('specbox').open) $('spec').value ||= pretty(file()); };
 $('render').onclick = (e) => { let s; const b = e.currentTarget, note = (t) => { $('specmsg').textContent = t; }; try { s = readOne($('spec').value); } catch (x) { return note('That is not valid JSON: ' + x.message); } const v = show(s); note(v.ok ? '' : problems(v)); if (v.ok) $('top').scrollIntoView(); };
 $('blank').onclick = () => { $('spec').value = pretty(MOLD); }; $('copyspec').onclick = (e) => copy(e.currentTarget, $('spec').value);
 const save = (id, name, make) => { $(id).onclick = async (e) => { const b = e.currentTarget, was = b.textContent; b.disabled = true; b.textContent = 'Drawing'; await wait(30); try { const a = el('a', { href: URL.createObjectURL(await make()), download: `${(spec.name ?? 'avatar').toLowerCase()}-${name()}.png` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } finally { b.disabled = false; b.textContent = was; } }; };
 save('png', () => stage.state, () => stage.snapshot({ size: 1024 })); save('sheet', () => 'poses', async () => (await stage.sheet({ cell: 512 })).blob);
 const code = {
   'Web': `npm install github:usaidbinshafqat/aivatars\n\nimport 'aivatars';\n\n<ai-avatar src="/dragon.json" state="thinking"></ai-avatar>\n<ai-avatar seed="8675309"></ai-avatar>\n\ndocument.querySelector('ai-avatar').state = 'done';`,
-  'React': `import { AiAvatar } from 'aivatars/react';\nimport dragon from './dragon.json';\n\n<AiAvatar spec={dragon} state={agent.busy ? 'working' : 'ready'} size={160} />`,
+  'Hold things': `<ai-avatar src="/dragon.json" hold="chai"></ai-avatar>\n\nconst avatar = document.querySelector('ai-avatar');\navatar.hold = 'laptop';                  // 40 ready made, "npx github:usaidbinshafqat/aivatars items" lists them\navatar.hold = null;                      // hands free again\n\n// anything else, made by any model\nimport { buildItemPrompt, readItem } from 'aivatars';\nconst { ok, item, errors } = readItem(await yourModel(buildItemPrompt('a snow globe')));\nif (ok) avatar.hold = item;`,
+  'React': `import { AiAvatar } from 'aivatars/react';\nimport dragon from './dragon.json';\n\n<AiAvatar spec={dragon} state={agent.busy ? 'working' : 'ready'} hold="chai" size={160} />`,
   'iOS and macOS': `// Add platforms/apple/AvatarView.swift and player.html to your target\nAvatarView(spec: dragonJSON, state: agent.isBusy ? "working" : "ready")\n    .frame(width: 160, height: 160)`,
   'Android': `// Add platforms/android/AvatarView.kt and assets/player.html\nAvatarView(spec = dragonJson, state = if (busy) "working" else "ready",\n    modifier = Modifier.size(160.dp))`,
   'Windows': `// Add platforms/windows/AvatarView.cs and player.html (WebView2)\nvar avatar = new AvatarView();\nawait avatar.LoadAsync(dragonJson);\nawait avatar.SetStateAsync("working");`,
@@ -113,5 +130,5 @@ for (const k of Object.keys(code)) { const b = el('button', { className: 'b', te
 /* start, then wake each section as it comes near */
 show(cast.find((c) => c.id === location.hash.slice(1)) ?? cast[0]); addEventListener('hashchange', () => { const c = cast.find((x) => x.id === location.hash.slice(1)); if (c && c !== spec) show(c, { scroll: true }); });
 seen(document.querySelector('.desk'), () => { if (jobSeen) return; jobSeen = true; dress(); requestAnimationFrame(mirror); if (!run) job(); }, () => { jobSeen = false; });
-let woke = {}; seen($('lab'), () => { if (!woke.lab) { woke.lab = 1; skin(); } }, null, '200px'); seen($('numbers'), () => { if (!woke.cap) { woke.cap = 1; open(8675309); } }, null, '100px');
+let woke = {}; seen($('hands'), () => { if (!handsSeen) { handsSeen = true; hander.load(spec); } }, null, '200px'); seen($('lab'), () => { if (!woke.lab) { woke.lab = 1; skin(); } }, null, '200px'); seen($('numbers'), () => { if (!woke.cap) { woke.cap = 1; open(8675309); } }, null, '100px');
 

@@ -13,7 +13,8 @@ export const PROPS = {
     { shape: 'cylinder', size: [0.046, 0.03], at: [0, -0.02, 0.025], rot: [90, 0, 0], round: 0.012, color: '#d3232f', surface: 'gloss' } ] },
   trophy: { on: 'right', at: [0, 0.2, 0.04], surface: { type: 'chrome', rough: 0.24, metal: 0.7, glow: 0.12 }, parts: [
     { shape: 'cylinder', size: [0.09, 0.2, 0.16], at: [0, 0.13, 0], round: 0.03, color: '#ffc53d' },
-    { shape: 'ball', size: [0.13, 0.07, 0.13], at: [0, 0.25, 0], cut: true, blend: 0.01, color: '#b97a10' },
+    { shape: 'torus', size: [0.143, 0.02], at: [0, 0.225, 0], color: '#ffc53d' },
+    { shape: 'cylinder', size: [0.13, 0.01], at: [0, 0.232, 0], color: '#a86a0c', surface: 'satin' },
     { shape: 'cylinder', size: [0.03, 0.14], at: [0, -0.02, 0], round: 0.01, color: '#ffc53d', blend: 0.05 },
     { shape: 'cylinder', size: [0.1, 0.05, 0.08], at: [0, -0.1, 0], round: 0.012, color: '#ffc53d', blend: 0.03 },
     { shape: 'torus', size: [0.065, 0.016], at: [0.16, 0.15, 0], rot: [90, 0, 0], color: '#ffc53d', blend: 0.01, mirror: true } ] },
@@ -34,9 +35,9 @@ export const PROPS = {
     { shape: 'ball', size: [0.1, 0.07, 0.07], at: [0.56, -0.62, 1.0], color: dark, blend: 0.03 } ] },
   mug: { on: 'right', at: [-0.02, 0.05, 0.08], surface: 'ceramic', parts: [
     { shape: 'cylinder', size: [0.12, 0.24], round: 0.025, color: '#f3efe6' },
-    { shape: 'cylinder', size: [0.095, 0.2], at: [0, 0.06, 0], cut: true, blend: 0.01, color: '#4a2a18' },
+    { shape: 'torus', size: [0.108, 0.013], at: [0, 0.12, 0], color: '#f3efe6' },
     { shape: 'torus', size: [0.07, 0.02], at: [0.14, 0, 0], rot: [90, 0, 0], color: '#f3efe6', blend: 0.02 },
-    { shape: 'cylinder', size: [0.094, 0.02], at: [0, 0.075, 0], color: '#3d2114', surface: 'gloss' } ] },
+    { shape: 'cylinder', size: [0.1, 0.014], at: [0, 0.118, 0], color: '#3d2114', surface: 'gloss' } ] },
   magnifier: { on: 'right', at: [0, 0.14, 0.1], surface: 'metal', parts: [
     { shape: 'torus', size: [0.15, 0.024], at: [0, 0.18, 0], rot: [90, 0, 0], color: '#d8b25c' },
     { shape: 'cylinder', size: [0.028, 0.24], at: [0, -0.1, 0], round: 0.02, color: '#6b3d22', surface: 'wood' },

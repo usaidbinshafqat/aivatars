@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
 <section id="top"><div class="rays"></div><div id="wipe"></div>
- <nav><b>Aivatars</b><a href="#cast">Cast</a><a href="#lab">Materials</a><a href="#numbers">Capsules</a><a href="#packs">Packs</a><a href="#make">Make one</a><a href="https://github.com/usaidbinshafqat/aivatars">GitHub</a></nav>
+ <nav><b>Aivatars</b><a href="#cast">Cast</a><a href="#hands">Hands</a><a href="#lab">Materials</a><a href="#numbers">Capsules</a><a href="#packs">Packs</a><a href="#make">Make one</a><a href="https://github.com/usaidbinshafqat/aivatars">GitHub</a></nav>
  <div class="hero">
   <div class="words"><h1>Give your agent a body</h1><p>One small file becomes a 3D character that waves, works, naps and holds things, in any app.</p>
    <p id="about">A shaggy ice-blue yeti with a snack habit</p><div class="slide" id="poses" aria-label="Poses"></div></div>
@@ -19,6 +19,14 @@
  </div></section>
 
 <section id="cast" data-drip><div id="castgrid"><h2>Fifteen to start with. Tap one.</h2></div></section>
+
+<section id="hands" data-drip><div class="in lab"><div class="blob"><b id="heldname">Empty hands</b><ai-avatar id="hander" quality="0.8"></ai-avatar></div>
+ <div><h2>Hand it something</h2><p>Tap one or type what you want. Every character knows how to hold it, and keeps hold of it from pose to pose.</p>
+  <form class="row" id="holdform"><label for="want" class="vh">What should it hold?</label><input id="want" autocomplete="off" enterkeyhint="go" placeholder="chai, laptop, camera"><button class="b go">Hand it over</button></form>
+  <div id="items"></div>
+  <form class="pane" id="itemform" hidden><h3 id="itemtitle">Not on the shelf yet</h3><p class="tip">Any AI can make it. Copy the prompt, paste it into yours, then bring back the answer.</p><button class="b go" type="button" id="copyitem">Copy prompt for any AI</button>
+   <label for="itemanswer" style="margin-top:20px">Paste its answer here</label><textarea id="itemanswer" rows="3" spellcheck="false" placeholder="The whole reply is fine"></textarea><div class="row"><button class="b sun">Hand it over</button><button class="b" type="button" id="itemfix" hidden>Copy fix request</button></div></form>
+  <div id="itemmsg" role="status"></div><div class="row"><button class="b" id="other">Make a new item</button><button class="b" id="empty" hidden>Empty its hands</button><button class="b" id="holdcode" hidden>Copy code</button></div></div></div></section>
 
 <section id="job" data-drip><div class="in"><h2><span id="jobname">Boof</span> has a job to do</h2><p>Your agent sets one word, like “working”. The character does the acting, the same way on every screen.</p>
  <div class="desk"><div class="lap"><div><i><u style="width:80%"></u><u></u><u style="width:65%"></u><u style="width:90%"></u></i><canvas id="lapc" width="420" height="420"></canvas></div></div>
