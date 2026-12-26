@@ -1,6 +1,6 @@
-<p align="center"><a href="https://aivatars.usaid.sh/"><img src="docs/banner.jpg" alt="Aivatars: a line of 3D characters, including a red panda, a robot, a dragon and a yeti"></a></p>
+<p align="center"><a href="https://usaid.sh/aivatars"><img src="docs/banner.jpg" alt="Aivatars: a line of 3D characters, including a red panda, a robot, a dragon and a yeti"></a></p>
 
-<p align="center"><b><a href="https://aivatars.usaid.sh/">Play with it</a></b> &nbsp;·&nbsp; <a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#let-any-ai-make-one">Make one</a> &nbsp;·&nbsp; <a href="#theme-packs">Theme packs</a> &nbsp;·&nbsp; <a href="AGENTS.md">For agents</a></p>
+<p align="center"><b><a href="https://usaid.sh/aivatars">Play with it</a></b> &nbsp;·&nbsp; <a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#let-any-ai-make-one">Make one</a> &nbsp;·&nbsp; <a href="#theme-packs">Theme packs</a> &nbsp;·&nbsp; <a href="AGENTS.md">For agents</a></p>
 
 Give your agent a body. A character is one small JSON file, and any strong model can write it. Aivatars turns that file into a lit, animated 3D character that waves, thinks, works, naps and holds things, right on the device. No image generator, no model files, no calls to an AI while it runs.
 
@@ -71,7 +71,7 @@ It can also live in the character file, as `"hold": "chai"` or `"hold": { ...ite
 
 ## Let any AI make one
 
-The easy way: open [the website](https://aivatars.usaid.sh/#make), copy the prompt into Claude, ChatGPT, Gemini or whatever you use, and paste the answer back.
+The easy way: open [the website](https://usaid.sh/aivatars#make), copy the prompt into Claude, ChatGPT, Gemini or whatever you use, and paste the answer back.
 
 In code, with any model:
 
@@ -150,6 +150,7 @@ All avatars on a page share one WebGL context, only the visible ones draw, and `
 npm install      # also builds dist/ and the website's engine
 npm test
 npx serve site   # the website
+node scripts/host.mjs ../my-site/public/aivatars /aivatars   # put it inside another site
 ```
 
 The samples are written in `scripts/author.mjs`. `npm run posters` and `npm run pictures` redraw the images and need Chrome. Found a bug or made a character you love? [CONTRIBUTING.md](CONTRIBUTING.md) has the short version.

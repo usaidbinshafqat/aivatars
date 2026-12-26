@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "3D characters for AI agents, described in JSON, written by any model, running on any surface",
   "license": "MIT",
-  "homepage": "https://aivatars.usaid.sh/",
+  "homepage": "https://usaid.sh/aivatars",
   "repository": { "type": "git", "url": "git+https://github.com/usaidbinshafqat/aivatars.git" },
   "type": "module",
   "main": "./dist/index.js",
