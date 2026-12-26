@@ -35,7 +35,7 @@ No bundler? Run `npm run build` and use the single file `dist/aivatars.js`.
 
 <img src="docs/cast.jpg" alt="The 15 sample characters">
 
-**8 poses on every character:** `ready` `thinking` `working` `needsYou` `done` `error` `sleeping` `listening`. A character can add its own, and the movement between them is automatic.
+**8 poses on every character:** `ready` `thinking` `working` `needsYou` `done` `error` `sleeping` `listening`. A character can add its own, and the movement between them is automatic: any pose blends into any other in 0.8 seconds. Set `transition="1.5"` for slower, `"0.3"` for snappier or `"0"` for none.
 
 **31 materials**, all worked out by the renderer, so there are no texture files.
 
@@ -131,7 +131,7 @@ The native views are thin wrappers around `player.html`, one file that works off
 
 | | |
 | --- | --- |
-| Attributes | `src`, `seed`, `state`, `hold`, `paused`, `quality` (0.3 to 1) |
+| Attributes | `src`, `seed`, `state`, `hold`, `transition` (seconds), `paused`, `quality` (0.3 to 1) |
 | Properties | `spec`, `state`, `states`, `hold` (a name or an item) |
 | Methods | `load(spec)`, `snapshot()`, `sheet()`, `turn(radians)` |
 | Events | `ready`, `invalid` |

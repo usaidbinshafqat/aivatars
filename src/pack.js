@@ -1,6 +1,6 @@
 // Theme packs: one theme in, a matching set of characters out.
 // createPack runs the whole thing with any model. The smaller functions are there for agents that take the steps themselves.
-import { validate } from './validate.js'; import { buildPrompt, PROMPT, FORMAT, MOLD } from './prompt.js'; import { SURFACES } from './surfaces.js'; import { STATES } from './states.js'; import { PROPS } from './props.js';
+import { validate } from './validate.js'; import { readJSON } from './read.js'; import { buildPrompt, PROMPT, FORMAT, MOLD } from './prompt.js'; import { SURFACES } from './surfaces.js'; import { STATES } from './states.js'; import { PROPS } from './props.js';
 
 export const MAX_PACK = 24;
 const EYES = ['bead', 'big', 'glow', 'led'], hex = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c), text = (v) => typeof v === 'string' && v.trim() !== '';
@@ -109,8 +109,6 @@ export function readCrew(answer, theme) {
   const pack = assemblePack({ ...plan, cast: keep.map((i) => plan.cast[i]) }, keep.map((i) => j.characters[i]), theme); return { ok: true, errors, pack: failed.length ? { ...pack, failed } : pack };
 }
 
-// Models like to wrap JSON in prose or a code fence
-export function readJSON(answer) { if (typeof answer !== 'string') return answer; const a = answer.indexOf('{'), b = answer.lastIndexOf('}'); if (a < 0 || b < a) throw new SyntaxError('the answer has no JSON object in it'); return JSON.parse(answer.slice(a, b + 1)); }
 async function settle(ask, prompt, check, tries, what) {
   let last, errors = []; for (let t = 0; t < tries; t++) {
     const answer = await ask(t ? `${prompt}\n\nYour last answer was:\n${typeof last === 'string' ? last : JSON.stringify(last)}\n\nFix these problems and answer with the full JSON object only:\n${errors.map((e) => `${e.path}: ${e.message}`).join('\n')}` : prompt); last = answer;

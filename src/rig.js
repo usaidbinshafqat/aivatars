@@ -1,6 +1,7 @@
 // Turns a spec into meshes: body, optional head, bendy limbs, face, props and scattered details.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { compilePart, mirrorPart, makeField, meshField, hitFront, gradient, v3 } from './sdf.js';
 import { makeMaterial, resolveSurface, surfaceKey, clock } from './surfaces.js';
 
@@ -41,6 +42,14 @@ function hullMesh(p) { // folded paper: crisp facets, each a hair lighter or dar
 }
 
 // Meshes a list of parts, one mesh per surface (and per joint).
+// Parts that touch are meshed together. Ones that stand apart get their own grid, so a small star far from the rest stays sharp.
+function islands(parts) {
+  const solid = parts.filter((p) => !p.cut), home = solid.map((_, i) => i), root = (i) => (home[i] === i ? i : (home[i] = root(home[i]))), box = solid.map((p) => p.box.clone().expandByScalar(Math.min(p.blend, 0.1) / 2 + 0.006));
+  for (let i = 0; i < solid.length; i++) for (let k = 0; k < i; k++) if (box[i].intersectsBox(box[k])) home[root(i)] = root(k);
+  const sets = new Map(); solid.forEach((p, i) => { const r = root(i); if (!sets.has(r)) sets.set(r, new Set()); sets.get(r).add(p); }); if (sets.size < 2) return [parts];
+  return [...sets.values()].map((set) => parts.filter((p) => p.cut || set.has(p)));
+}
+
 export function buildParts(list, { surface = 'vinyl', paint = [], trims = [], quality = 1, occluder, cells, jointOf } = {}) {
   const parts = list.flatMap((p) => (p.mirror ? [p.joint ? { ...p, mirror: 0, joint: p.joint + 'R' } : p, mirrorPart(p)] : [p]));
   const groups = new Map(), out = [], all = [];
@@ -60,9 +69,13 @@ export function buildParts(list, { surface = 'vinyl', paint = [], trims = [], qu
     else if (G.parts.length === 1 && G.parts[0].part.shape === 'box' && !mat.fur) { // plain boxes stay perfectly crisp
       const q = G.parts[0], z = v3(q.part.size ?? 0.5); g = dressGeometry(new RoundedBoxGeometry(...z, 4, Math.min(q.part.round ?? 0.04, ...z.map((v) => v / 2.001))).applyMatrix4(q.matrix), new THREE.Color(...q.color));
     } else {
-      const b = new THREE.Box3(); G.parts.forEach((p) => p.cut || b.union(p.box)); const sz = b.getSize(V()), big = Math.max(sz.x, sz.y, sz.z), small = Math.min(sz.x, sz.y, sz.z);
-      const n = cells ?? clamp(Math.round(Math.max(big * 44, Math.min(70, (big / small) * 9))), 18, 74);
-      g = meshField(G.parts, { cells: Math.round(n * (0.6 + 0.4 * quality)), occluder: occ });
+      const list = islands(G.parts).map((set) => {
+        const b = new THREE.Box3(); set.forEach((p) => p.cut || b.union(p.box)); const sz = b.getSize(V()), big = Math.max(sz.x, sz.y, sz.z), small = Math.min(sz.x, sz.y, sz.z);
+        const n = Math.round((cells ?? clamp(Math.round(Math.max(big * 44, Math.min(70, (big / small) * 9))), 18, 74)) * (0.6 + 0.4 * quality)), thin = (big / n) * 0.75;
+        // a tip thinner than the mesh can follow would break into splinters, so it ends a little blunter
+        return meshField(set.map((p) => (p.part.shape === 'path' && p.part.points.some((q) => q[3] < thin) ? { ...compilePart({ ...p.part, points: p.part.points.map((q) => [q[0], q[1], q[2], Math.max(q[3], thin)]) }), key: p.key } : p)), { cells: n, occluder: occ });
+      });
+      g = list.length > 1 ? mergeGeometries(list) : list[0];
       const P = g.attributes.position.array, fur = new Float32Array(P.length / 3).fill(1);
       if (mat.fur) for (const t of [...trims, ...(mat.surface.trim ?? []).flatMap((q) => (q.mirror ? [q, { ...q, at: [-q.at[0], ...q.at.slice(1)] }] : [q]))]) {
         const [sx, sy, szz] = v3(t.size), [ax, ay, az] = v3(t.at);

@@ -1,6 +1,6 @@
 // Things to put in a character's hands. Same part language as props, plus a label, the words people use for it,
 // and `hands`: 1 or 2. The origin is the grip point: the palm for one hand, the middle between them for two.
-import { PROPS } from './props.js'; import { SHAPES } from './sdf.js'; import { SURFACES } from './surfaces.js'; import { validate } from './validate.js';
+import { PROPS } from './props.js'; import { SHAPES } from './sdf.js'; import { SURFACES } from './surfaces.js'; import { validate } from './validate.js'; import { readJSON } from './read.js';
 const dark = '#23262d', steel = '#c9ced6', wood = '#b9814a', ink = '#2b2f3a', ring = (n, f) => Array.from({ length: n }, (_, i) => f((i / n) * Math.PI * 2, i));
 const screen = (w, h, z, icon, cols, rows) => [{ shape: 'box', size: [w, h, 0.012], at: [0, 0, z], round: 0.005, color: '#3f7fd6', surface: { type: 'light', emit: 0.35 }, separate: true },
   ...ring(cols * rows, (_, i) => ({ shape: 'box', size: [icon, icon, 0.012], at: [((i % cols) - (cols - 1) / 2) * icon * 1.6, (Math.floor(i / cols) - (rows - 1) / 2) * icon * 1.6, z + 0.007], round: icon * 0.24, color: ['#ffd166', '#ff6b8a', '#7be0a3', '#ffffff', '#ffa14d', '#c9a6ff'][(i * 5 + Math.floor(i / cols)) % 6], surface: { type: 'light', emit: 0.35 }, separate: true }))];
@@ -53,7 +53,7 @@ export const ITEMS = {
   guitar: { label: 'Guitar', words: ['ukulele', 'oud', 'music'], hands: 2, grip: 0.22, at: [0, -0.04, 0.02], rot: [0, 0, -58], surface: 'wood', parts: [ { shape: 'cylinder', size: [0.19, 0.1], at: [0, -0.2, 0], rot: [90, 0, 0], round: 0.03, color: '#d98a3d' }, { shape: 'cylinder', size: [0.145, 0.1], at: [0, 0.02, 0], rot: [90, 0, 0], round: 0.03, color: '#d98a3d', blend: 0.08 },
     { shape: 'cylinder', size: [0.062, 0.02], at: [0, -0.06, 0.056], rot: [90, 0, 0], color: '#3b2114', surface: 'satin' }, { shape: 'box', size: [0.055, 0.56, 0.045], at: [0, 0.34, 0.03], round: 0.012, color: '#5b3420' }, { shape: 'box', size: [0.1, 0.14, 0.04], at: [0, 0.66, 0.02], round: 0.02, color: '#7a4526', separate: true }, { shape: 'box', size: [0.13, 0.03, 0.03], at: [0, -0.24, 0.055], round: 0.008, color: '#3b2114' },
     ...[-1, 1].flatMap((s) => [0.62, 0.7].map((y) => ({ shape: 'ball', size: 0.018, at: [s * 0.065, y, 0.02], color: steel, surface: 'metal' }))) ] },
-  book: { label: 'Book', words: ['novel', 'notebook', 'reading', 'diary'], hands: 2, surface: 'satin', parts: [ { shape: 'box', size: [0.25, 0.33, 0.025], at: [0.123, 0, 0.02], rot: [0, 16, 0], round: 0.01, color: '#c8323f', mirror: true, separate: true }, { shape: 'box', size: [0.225, 0.31, 0.04], at: [0.118, 0.018, -0.014], rot: [0, 16, 0], round: 0.006, color: '#fff7e6', surface: 'paper', mirror: true, separate: true }, { shape: 'cylinder', size: [0.02, 0.33], at: [0, 0, 0.048], round: 0.008, color: '#8e1f2c' }, { shape: 'star', size: [0.12, 0.12, 0.02], at: [0.125, 0.01, 0.036], rot: [0, 16, 0], color: '#ffd130', separate: true } ] },
+  book: own('book', 'Book', ['novel', 'notebook', 'reading', 'diary'], { hands: 2, on: undefined }),
   magnifier: own('magnifier', 'Magnifying glass', ['magnifying glass', 'search', 'detective']),
   letter: own('envelope', 'Letter', ['envelope', 'mail', 'email', 'invitation'], { on: undefined, at: [0, 0.08, 0.1] }),
   pencil: { label: 'Pencil', words: ['pen', 'stylus', 'crayon'], at: [0, 0.12, 0.08], rot: [0, 0, -14], surface: 'satin', parts: [ { shape: 'cylinder', size: [0.042, 0.4], at: [0, 0.02, 0], round: 0.006, color: '#ffc21a' }, { shape: 'cylinder', size: [0.008, 0.1, 0.042], at: [0, -0.23, 0], round: 0.003, color: '#f1d3a2', surface: 'wood' }, { shape: 'ball', size: [0.014, 0.024, 0.014], at: [0, -0.275, 0], color: dark }, { shape: 'cylinder', size: [0.044, 0.05], at: [0, 0.24, 0], round: 0.004, color: steel, surface: 'metal' }, { shape: 'cylinder', size: [0.042, 0.07], at: [0, 0.3, 0], round: 0.018, color: '#ff8fb0', surface: 'rubber' } ] },
@@ -87,7 +87,7 @@ export function validateItem(item) {
   if (item && typeof item === 'object' && !(typeof item.label === 'string' && item.label.trim())) errors.push({ path: 'label', message: 'must be a short name for the item' }); return { ok: !errors.length, errors };
 }
 export function readItem(answer) {
-  let item = answer; if (typeof answer === 'string') { const a = answer.indexOf('{'), b = answer.lastIndexOf('}'); try { if (a < 0 || b < a) throw new Error('the answer has no JSON object in it'); item = JSON.parse(answer.slice(a, b + 1)); } catch (e) { return { ok: false, errors: [{ path: 'json', message: e.message }] }; } }
+  let item; try { item = readJSON(answer); } catch (e) { return { ok: false, errors: [{ path: 'json', message: e.message }] }; }
   const v = validateItem(item); return v.ok ? { ...v, item } : v;
 }
 export const buildItemPrompt = (idea) => `You design small 3D objects for a cartoon character to hold in its hands. Answer with one JSON object and nothing else. A renderer turns it into a lit, textured 3D object, so you describe shapes and materials, never pixels.

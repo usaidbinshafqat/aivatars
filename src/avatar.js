@@ -19,8 +19,8 @@ export function resolveStates(spec) {
 }
 
 export class Avatar {
-  constructor(spec, { quality = 1 } = {}) {
-    this.spec = spec; this.quality = quality; this.states = resolveStates(spec); this.root = new THREE.Group(); this.time = 0; this.props = new Map(); this.jointMap = new Map(); this.seed = Math.random() * 9;
+  constructor(spec, { quality = 1, transition = 0.8 } = {}) {
+    this.transition = transition; this.moves = new Map(); this.spec = spec; this.quality = quality; this.states = resolveStates(spec); this.root = new THREE.Group(); this.time = 0; this.props = new Map(); this.jointMap = new Map(); this.seed = Math.random() * 9;
     const pivot = new THREE.Group(); this.root.add(pivot); this.body = pivot;
     const surf = spec.surface ?? 'vinyl', head = spec.head, paint = spec.paint ?? [], f = spec.face;
     const paintFor = (t) => [...paint.filter((l) => [].concat(l.on ?? 'body').some((o) => o === t || o === 'all')), ...(f?.cheeks && t === (head ? 'head' : 'body') ? this.cheeks(f) : [])];
@@ -106,10 +106,11 @@ export class Avatar {
     for (const J of this.jointMap.values()) { const j = st.joints?.[J.name] ?? st.joints?.[J.short] ?? {}, own = !!st.joints?.[J.name], s = own ? 1 : J.side, r = v3(j.rot), q = v3(j.move); set(`j${J.name}0`, rad(r[0])); set(`j${J.name}1`, rad(r[1]) * s); set(`j${J.name}2`, rad(r[2]) * s); set(`m${J.name}0`, q[0] * s); set(`m${J.name}1`, q[1]); set(`m${J.name}2`, q[2]); }
     return p;
   }
-  setState(name, { instant = false } = {}) {
+  // transition is how many seconds a change takes. 0 jumps straight there.
+  setState(name, { instant = !(this.transition > 0) } = {}) {
     let st = typeof name === 'object' ? merge(STATES.ready, name) : this.states[name]; if (typeof name === 'object') this.raw = name; if (!st) throw new Error(`Unknown state "${name}". Available: ${Object.keys(this.states).join(', ')}`);
-    st = this.holding(st); this.state = typeof name === 'string' ? name : 'custom'; this.st = st; this.goal = this.target(st); this.since = this.time;
-    if (instant || !this.pose) { this.pose = { ...this.goal }; this.vel = {}; for (const k in this.pose) this.vel[k] = 0; this.since = -9; }
+    st = this.holding(st); this.state = typeof name === 'string' ? name : 'custom'; this.st = st; this.goal = this.target(st); this.since = this.time; const mo = st.motion ?? 'idle'; if (!this.moves.has(mo)) this.moves.set(mo, 0);
+    if (instant || !this.pose) { this.pose = { ...this.goal }; this.vel = {}; for (const k in this.pose) this.vel[k] = 0; this.since = -9; this.moves = new Map([[mo, 1]]); }
     const want = (st.props ?? []).map((p) => (typeof p === 'string' ? { use: p } : p)), keys = new Set(want.map((p) => JSON.stringify(p)));
     for (const [k, p] of this.props) p.want = keys.has(k) ? 1 : 0;
     for (const w of want) { const k = JSON.stringify(w); if (!this.props.has(k)) { const p = this.makeProp(w); if (p) this.props.set(k, p); } }
@@ -149,7 +150,7 @@ export class Avatar {
     else if (p.on === 'top') { by = m.top - hp[1]; } else if (p.on === 'face') { bx = m.fx - hp[0]; by = m.fy - hp[1]; bz = (this.face?.mz ?? 0.4) - hp[2]; }
     else if (p.on === 'hands') { const A = this.arms; if (A.left && A.right) { const l = A.left.end.position, r = A.right.end.position; bx = (l.x + r.x) / 2; by = (l.y + r.y) / 2 + 0.05; bz = Math.max((l.z + r.z) / 2 + 0.03, m.bellyZ - (this.held?.b.min.z ?? 0) + 0.02); } else { by = m.bellyY; bz = m.bellyZ + 0.2; } }
     else if (p.on === 'front') { by = m.bellyY; bz = m.bellyZ + 0.2; }
-    else if (p.on === 'lap') { bx = 0.06; by = m.bellyY - 0.14; bz = m.bellyZ + 0.24; }
+    else if (p.on === 'lap') { bx = 0.06; by = m.bellyY - 0.14; if (!this.arms.right && !this.headGroup) by = Math.min(by, m.my - 0.48); bz = m.bellyZ + 0.24; }
     else if (p.on === 'ground') { by = this.frame.low; }
     else if (p.on === 'back') { by = m.bellyY; bz = -m.bellyZ - 0.08; }
     else if (p.on === 'pillow' || p.on === 'dream') { const c = Math.cos(rad(72)), q = Math.sin(rad(72)), fx = -m.fy * q; bx = (this.goal.x ?? 0) + fx - 0.12; by = this.frame.low + 0.12; bz = -0.04; if (p.on === 'dream') { bx -= 0.02; by = this.goal.y + m.fy * c + m.earX; bz = 0.2; } }
@@ -158,22 +159,13 @@ export class Avatar {
     if (p.on === 'right' || p.on === 'left') { g.rotation.x = 0; g.rotation.z = -P.rz * 0.5; }
   }
   update(dt, { still = false } = {}) {
-    dt = Math.min(dt, 0.05); this.time += dt; const t = this.time + this.seed, P = this.pose, G = this.goal, V0 = this.vel, w = 11, z = 0.72;
+    dt = Math.min(dt, 0.05); this.time += dt; const t = this.time + this.seed, P = this.pose, G = this.goal, V0 = this.vel, T = Math.max(this.transition, 0.05), w = 3.25 / T, z = 0.78, q = 0.4 / T;
     for (let n = 0; n < 2; n++) for (const k in G) { const h = dt / 2; P[k] ??= G[k]; V0[k] ??= 0; V0[k] += (w * w * (G[k] - P[k]) - 2 * z * w * V0[k]) * h; P[k] += V0[k] * h; }
-    for (const [k, p] of this.props) { p.v += (190 * (p.want - p.k) - 19 * p.v) * dt; p.k = clamp(p.k + p.v * dt, 0, 1.25); if (!p.want && p.k < 0.02) { p.g.removeFromParent(); this.props.delete(k); } }
-    const D = { ...P, blink: 0 }, mo = still ? 'none' : this.st.motion ?? 'idle', S = Math.sin, br = still ? 0 : S(t * 1.9);
+    for (const [k, p] of this.props) { p.v += (190 * q * q * (p.want - p.k) - 19 * q * p.v) * dt; p.k = clamp(p.k + p.v * dt, 0, 1.25); if (!p.want && p.k < 0.02) { p.g.removeFromParent(); this.props.delete(k); } }
+    const D = { ...P, blink: 0 }, S = Math.sin, br = still ? 0 : S(t * 1.9);
     D.sq += br * 0.009; if (!still) { const u = (t * 0.27) % 1; if (P.open > 0.4 && u < 0.035) D.blink = S((u / 0.035) * Math.PI); D.hz += S(t * 0.9) * 0.012; D.rz += S(t * 0.8) * 0.01; }
-    const age = this.time - this.since; if (!still && age < 0.5) D.sq *= 1 - 0.07 * S((age / 0.5) * Math.PI * 2);
-    if (mo === 'wave') { const k = S(t * 6) * (S(t * 0.7) > -0.35 ? 1 : 0.15); D.rightH0 += k * 0.07; D.rightH1 -= Math.abs(k) * 0.015; }
-    else if (mo === 'sway') { D.rz += S(t * 1.3) * 0.03; D.hz += S(t * 1.3 + 1) * 0.04; }
-    else if (mo === 'type') { D.rightH1 += Math.max(0, S(t * 13)) * 0.028; D.leftH1 += Math.max(0, S(t * 13 + 2.4)) * 0.028; D.hx += S(t * 3) * 0.012; }
-    else if (mo === 'beckon') { D.rightH0 += S(t * 8) * 0.05; D.y += Math.abs(S(t * 4)) * 0.02; }
-    else if (mo === 'bounce') { const b = Math.abs(S(t * 4)); D.y += b * 0.11; D.sq *= 0.955 + b * 0.075; D.rz += S(t * 4) * 0.05; }
-    else if (mo === 'shiver') { D.x += S(t * 31) * 0.004; D.hz += S(t * 2.2) * 0.05; }
-    else if (mo === 'sleep') { D.sq += S(t * 1.3) * 0.02; }
-    else if (mo === 'nod') { D.hx += S(t * 3.2) * 0.05; D.rz += S(t * 1.6) * 0.02; }
-    else if (mo === 'float') { D.y += S(t * 1.7) * 0.05; }
-    else if (mo === 'dance') { D.x += S(t * 4) * 0.05; D.rz += S(t * 4) * 0.09; D.y += Math.abs(S(t * 4)) * 0.05; D.leftH1 += S(t * 8) * 0.06; D.rightH1 -= S(t * 8) * 0.06; }
+    const age = this.time - this.since; if (!still && age < T) D.sq *= 1 - 0.05 * S((age / T) * Math.PI * 2);
+    const now = this.st.motion ?? 'idle'; for (const [mo, k] of this.moves) { const n = clamp(k + (mo === now ? dt : -dt) / T, 0, 1); if (!n && mo !== now) this.moves.delete(mo); else this.moves.set(mo, n); if (!still && n) this.move(mo, D, t, n * n * (3 - 2 * n)); }
     this.zoom = D.zoom; const B = this.body, low = this.frame.low, k = 1 / Math.sqrt(D.sq); B.position.set(D.x, D.y + (this.st.lie ? 0 : low * (1 - D.sq)), D.z); B.rotation.set(D.rx, D.ry, D.rz); B.scale.set(k, D.sq, k);
     this.headGroup?.rotation.set(D.hx, D.hy, D.hz); if (!this.headGroup) { B.rotation.x += D.hx * 0.6; B.rotation.y += D.hy; B.rotation.z += D.hz * 0.6; }
     for (const J of this.jointMap.values()) { const n = J.name, sw = still ? 0 : S(t * 1.8 + J.pivot.x * 3) * rad(J.sway); J.group.rotation.set(P[`j${n}0`] ?? 0, P[`j${n}1`] ?? 0, (P[`j${n}2`] ?? 0) + sw * J.side); J.group.position.set(J.base.x + (P[`m${n}0`] ?? 0), J.base.y + (P[`m${n}1`] ?? 0), J.base.z + (P[`m${n}2`] ?? 0)); }
@@ -184,6 +176,21 @@ export class Avatar {
       const F = this.legs[n]; if (F) { F.limb.update(F.at, V(D[`${n}F0`], D[`${n}F1`], D[`${n}F2`]), V(F.side * 0.4, 0.2, 1), null); F.end.position.copy(F.limb.end); F.end.rotation.set(D[`${n}FP`], F.side * 0.32, 0); }
     }
     this.face?.update(D); for (const p of this.props.values()) this.placeProp(p, D, still ? 0 : t);
+  }
+  // The movement a state keeps up, such as waving or typing. g fades it in and out, so one blends into the next.
+  move(mo, P, t, g) {
+    const S = Math.sin, D = {}, KEYS = ['x', 'y', 'rz', 'hx', 'hz', 'sq', 'rightH0', 'rightH1', 'leftH1']; for (const k of KEYS) D[k] = k === 'sq' ? 1 : 0;
+    if (mo === 'wave') { const k = S(t * 6) * (0.575 + 0.425 * clamp(S(t * 0.7) * 6 + 2.1, -1, 1)); D.rightH0 += k * 0.07; D.rightH1 -= Math.abs(k) * 0.015; }
+    else if (mo === 'sway') { D.rz += S(t * 1.3) * 0.03; D.hz += S(t * 1.3 + 1) * 0.04; }
+    else if (mo === 'type') { D.rightH1 += Math.max(0, S(t * 13)) * 0.028; D.leftH1 += Math.max(0, S(t * 13 + 2.4)) * 0.028; D.hx += S(t * 3) * 0.012; }
+    else if (mo === 'beckon') { D.rightH0 += S(t * 8) * 0.05; D.y += Math.abs(S(t * 4)) * 0.02; }
+    else if (mo === 'bounce') { const b = Math.abs(S(t * 4)); D.y += b * 0.11; D.sq *= 0.955 + b * 0.075; D.rz += S(t * 4) * 0.05; }
+    else if (mo === 'shiver') { D.x += S(t * 31) * 0.004; D.hz += S(t * 2.2) * 0.05; }
+    else if (mo === 'sleep') { D.sq += S(t * 1.3) * 0.02; }
+    else if (mo === 'nod') { D.hx += S(t * 3.2) * 0.05; D.rz += S(t * 1.6) * 0.02; }
+    else if (mo === 'float') { D.y += S(t * 1.7) * 0.05; }
+    else if (mo === 'dance') { D.x += S(t * 4) * 0.05; D.rz += S(t * 4) * 0.09; D.y += Math.abs(S(t * 4)) * 0.05; D.leftH1 += S(t * 8) * 0.06; D.rightH1 -= S(t * 8) * 0.06; }
+    for (const k of KEYS) if (k === 'sq') P.sq *= 1 + (D.sq - 1) * g; else if (D[k]) P[k] = (P[k] ?? 0) + D[k] * g;
   }
   settle() { const g = this.goal; for (const k in g) { this.pose[k] = g[k]; this.vel[k] = 0; } for (const p of this.props.values()) { p.k = p.want; p.v = 0; } this.update(1e-4, { still: true }); }
   dispose() { const seen = new Set(), all = new THREE.Group(); this.propCache?.forEach((m) => all.add(m)); for (const r of [this.root, all]) r.traverse((o) => { if (o.geometry) seen.add(o.geometry); [].concat(o.material ?? []).forEach((m) => seen.add(m)); }); seen.forEach((o) => o.dispose()); this.root.removeFromParent(); }

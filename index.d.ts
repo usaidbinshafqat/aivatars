@@ -4,6 +4,8 @@ export interface Problem { path: string; message: string }
 export interface Validation { ok: boolean; errors: Problem[] }
 export class AvatarElement extends HTMLElement {
   spec: Spec; state: string;
+  /** Seconds a change of pose takes. 0.8 by default, 0 jumps straight there. */
+  transition: number;
   /** An item name such as "chai", or an item object. null goes back to the character's own, "none" empties the hands. */
   get hold(): string | Item | null; set hold(item: string | Item | null); readonly states: { id: string; label: string }[];
   load(spec: Spec): Validation; turn(radians: number): void;

@@ -42,8 +42,7 @@ export const PROPS = {
     { shape: 'torus', size: [0.15, 0.024], at: [0, 0.18, 0], rot: [90, 0, 0], color: '#d8b25c' },
     { shape: 'cylinder', size: [0.028, 0.24], at: [0, -0.1, 0], round: 0.02, color: '#6b3d22', surface: 'wood' },
     { shape: 'ball', size: [0.145, 0.145, 0.03], at: [0, 0.18, 0], color: '#cfeaff', surface: 'glass' } ] },
-  book: { on: 'front', surface: 'leather', parts: [
-    { shape: 'box', size: [0.28, 0.36, 0.03], at: [0.135, 0, 0.02], rot: [0, 18, 0], round: 0.012, color: '#8c2f39', mirror: true, blend: 0.02 } ] },
+  book: { on: 'front', surface: 'satin', parts: [ { shape: 'box', size: [0.25, 0.33, 0.025], at: [0.123, 0, 0.02], rot: [0, 16, 0], round: 0.01, color: '#c8323f', mirror: true, separate: true }, { shape: 'box', size: [0.225, 0.31, 0.04], at: [0.118, 0.018, -0.014], rot: [0, 16, 0], round: 0.006, color: '#fff7e6', surface: 'paper', mirror: true, separate: true }, { shape: 'cylinder', size: [0.02, 0.33], at: [0, 0, 0.048], round: 0.008, color: '#8e1f2c' }, { shape: 'star', size: [0.12, 0.12, 0.02], at: [0.125, 0.01, 0.036], rot: [0, 16, 0], color: '#ffd130', separate: true } ] },
   flag: { on: 'right', at: [0, 0.2, 0], surface: 'felt', parts: [
     { shape: 'cylinder', size: [0.016, 0.8], color: '#e8ddc8', surface: 'wood' },
     { shape: 'polygon', outline: [[-1, 1], [1, 0], [-1, -1]], size: [0.36, 0.26, 0.03], at: [0.19, 0.27, 0], color: '#ff5a4e' } ] },

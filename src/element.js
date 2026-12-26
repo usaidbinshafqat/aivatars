@@ -15,8 +15,10 @@ function tick(now) {
 const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
 export class AvatarElement extends (globalThis.HTMLElement ?? class {}) {
-  static observedAttributes = ['src', 'seed', 'state', 'paused', 'hold'];
+  static observedAttributes = ['src', 'seed', 'state', 'paused', 'hold', 'transition'];
   constructor() { super(); this.visible = false; this.dirty = true; this.drawn = 0; this.angle = 0; const r = this.attachShadow({ mode: 'open' }); r.innerHTML = '<style>:host{display:inline-block;width:240px;aspect-ratio:1}canvas{width:100%;height:100%;display:block}</style><canvas role="img"></canvas>'; this.canvas = r.querySelector('canvas'); }
+  // seconds a change of pose takes, 0.8 unless you say otherwise
+  get transition() { const v = this.getAttribute('transition'), n = Number(v); return v && n >= 0 ? Math.min(n, 10) : 0.8; } set transition(v) { this.setAttribute('transition', v); }
   get playing() { return !this.hasAttribute('paused'); }
   get states() { return this.avatar ? Object.entries(this.avatar.states).map(([id, s]) => ({ id, label: s.label })) : []; }
   get state() { return this.getAttribute('state') ?? 'ready'; } set state(v) { this.setAttribute('state', v); }
@@ -34,14 +36,15 @@ export class AvatarElement extends (globalThis.HTMLElement ?? class {}) {
     if (a === b) return;
     if (k === 'seed' && b) this.load(fromSeed(b)); else if (k === 'src' && b) fetch(b).then((r) => r.json()).then((s) => this.load(pick(s, b))).catch((e) => this.fail([{ path: 'src', message: String(e) }]));
     else if (k === 'hold') { if (b != null) this._hold = null; if (b && b !== 'none' && !this._spec?.props?.[b] && !findItem(b)) this.fail([{ path: 'hold', message: `"${b}" is not one of the ready made items. Pass an item object to the hold property instead` }]); this.give(); }
-    else if (k === 'state') { if (this.avatar) { this.avatar.setState(this.avatar.states[b] ? b : 'ready', { instant: !this.playing || calm?.matches }); this.name(); } this.dirty = true; wake(); } else { this.dirty = true; wake(); }
+    else if (k === 'transition') { if (this.avatar) this.avatar.transition = this.transition; }
+    else if (k === 'state') { if (this.avatar) { this.avatar.setState(this.avatar.states[b] ? b : 'ready', { instant: !this.playing || calm?.matches || !this.transition }); this.name(); } this.dirty = true; wake(); } else { this.dirty = true; wake(); }
   }
   fail(errors) { this.dispatchEvent(new CustomEvent('invalid', { detail: errors })); }
   load(s) { const v = validate(s); if (!v.ok) { this.fail(v.errors); return v; } this._spec = s; this.stale = true; if (this.visible) this.build(); return v; }
   build() {
     if (!this._spec || !this.stale || this.queued) return; this.queued = true;
     builds.push(() => { this.queued = false; if (!this.isConnected || !this.stale) return; this.stale = false; const old = this.avatar;
-      try { const w = this.clientWidth || 240; this.avatar = new Avatar(this._spec, { quality: Number(this.getAttribute('quality')) || (w < 150 ? 0.45 : w < 260 ? 0.65 : 1) }); old?.dispose(); this.avatar.give(this.hold); this.avatar.setState(this.avatar.states[this.state] ? this.state : 'ready', { instant: true }); this.avatar.settle(); this.dirty = true; this.name(); this.dispatchEvent(new CustomEvent('ready')); }
+      try { const w = this.clientWidth || 240; this.avatar = new Avatar(this._spec, { quality: Number(this.getAttribute('quality')) || (w < 150 ? 0.45 : w < 260 ? 0.65 : 1), transition: this.transition }); old?.dispose(); this.avatar.give(this.hold); this.avatar.setState(this.avatar.states[this.state] ? this.state : 'ready', { instant: true }); this.avatar.settle(); this.dirty = true; this.name(); this.dispatchEvent(new CustomEvent('ready')); }
       catch (e) { this.avatar = old; this.fail([{ path: 'spec', message: e.message }]); } }); wake();
   }
   name() { this.canvas.setAttribute('aria-label', `${this._spec.name}, ${this.avatar.st.label}${this.avatar.held ? `, holding ${this.avatar.held.d.label ?? 'something'}` : ''}`); }
