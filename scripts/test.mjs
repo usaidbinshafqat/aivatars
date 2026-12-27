@@ -78,6 +78,8 @@ const bad = M.validate({ name: '', body: [{ shape: 'blob' }], states: { x: { han
   bead.look(1, 0.5); bead.settle();
   assert.ok(bead.face.eyes[0].ball.position.x > baseBx + 0.01, 'bead eyes shift right');
   assert.ok(bead.body.rotation.y > baseBodyY + 0.15, 'headless body follows gaze');
+  bead.look(null); bead.setState('idle', { instant: true }); bead.settle();
+  assert.equal(bead.st.motion, 'idle'); assert.equal(bead.pose.open, 1); assert.equal(bead.pose.gx, 0); assert.equal(bead.pose.gy, 0); assert.equal(bead.pose.ry, 0);
   bead.dispose();
 }
 if (fs.existsSync('packs')) for (const f of fs.readdirSync('packs')) { const v = M.validatePack(JSON.parse(fs.readFileSync('packs/' + f))); assert.ok(v.ok, f + JSON.stringify(v.errors)); }
