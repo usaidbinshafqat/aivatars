@@ -1,5 +1,6 @@
 // WPF. NuGet: Microsoft.Web.WebView2. Add dist/player.html as Content, copy if newer, in a "aivatars" folder.
 using System;
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -7,6 +8,8 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 
 namespace Aivatars;
+
+public enum GazeMode { Cursor, Typing }
 
 public sealed class AvatarView : WebView2
 {
@@ -32,4 +35,19 @@ public sealed class AvatarView : WebView2
     public async Task LoadAsync(string specJson) { await Ready(); await ExecuteScriptAsync($"avatarHost.load({JsonSerializer.Serialize(specJson)})"); }
     public async Task LoadSeedAsync(int number) { await Ready(); await ExecuteScriptAsync($"avatarHost.seed({number})"); }
     public async Task SetStateAsync(string state) { await Ready(); await ExecuteScriptAsync($"avatarHost.setState({JsonSerializer.Serialize(state)})"); }
+    public async Task LookAsync(double x, double y, GazeMode mode = GazeMode.Cursor, double head = 1.0)
+    {
+        await Ready();
+        var gx = double.IsFinite(x) ? x : 0;
+        var gy = double.IsFinite(y) ? y : 0;
+        var gh = double.IsFinite(head) ? head : 1;
+        var m = mode == GazeMode.Typing ? "typing" : "cursor";
+        await ExecuteScriptAsync(string.Create(CultureInfo.InvariantCulture, $"avatarHost.look({gx}, {gy}, {{mode:\"{m}\", head:{gh}}})"));
+    }
+    public Task LookTypingAsync(double progress, double y = -0.45, double span = 0.85, double head = 1.0)
+    {
+        var p = Math.Clamp(double.IsFinite(progress) ? progress : 0, 0, 1);
+        return LookAsync((p * 2 - 1) * span, y, GazeMode.Typing, head);
+    }
+    public async Task ClearLookAsync() { await Ready(); await ExecuteScriptAsync("avatarHost.look(null)"); }
 }

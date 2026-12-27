@@ -38,5 +38,47 @@ const bad = M.validate({ name: '', body: [{ shape: 'blob' }], states: { x: { han
   for (const x of ['no', '{"label":', null, {}, { ...it, label: '' }, { ...it, hands: 3 }, { ...it, parts: [{ shape: 'blob', size: 1 }] }, { ...it, rot: 'x' }]) assert.equal(M.readItem(x).ok, false, JSON.stringify(x));
   assert.ok(M.validate({ ...M.MOLD, hold: 'chai' }).ok); assert.ok(M.validate({ ...M.MOLD, hold: it }).ok); assert.equal(M.validate({ ...M.MOLD, hold: 'a kite' }).ok, false); assert.equal(M.validate({ ...M.MOLD, hold: 7 }).ok, false);
 }
+{ // eye tracking: cursor and typing forms
+  assert.deepEqual(M.gazeFromPoint({ clientX: 260, clientY: 140 }, { left: 100, top: 100, width: 80, height: 80 }, 120), { x: 1, y: 0, mode: 'cursor', head: 1 });
+  assert.deepEqual(M.gazeFromPoint([140, 200], { left: 100, top: 100, width: 80, height: 80 }, 120), { x: 0, y: -0.5, mode: 'cursor', head: 1 });
+  assert.deepEqual(M.gazeFromTyping(0), { x: -0.85, y: -0.45, mode: 'typing', head: 1 });
+  assert.deepEqual(M.gazeFromTyping(0.5), { x: 0, y: -0.45, mode: 'typing', head: 1 });
+  assert.deepEqual(M.gazeFromTyping(2, { y: -0.6, span: 0.7, head: 0.5 }), { x: 0.7, y: -0.6, mode: 'typing', head: 0.5 });
+  assert.equal(M.gazeFromTyping(null), null); assert.equal(M.gazeFromTyping(NaN), null);
+  assert.deepEqual(M.parseGaze('0.4, -0.2'), { x: 0.4, y: -0.2, mode: 'cursor', head: 1 });
+  assert.deepEqual(M.parseGaze('typing:1'), { x: 0.85, y: -0.45, mode: 'typing', head: 1 });
+  assert.deepEqual(M.parseGaze('{"x":-0.5,"y":0.25,"mode":"typing","head":0}'), { x: -0.5, y: 0.25, mode: 'typing', head: 0 });
+  assert.equal(M.parseGaze('none'), null); assert.equal(M.parseGaze('bad'), null);
+  assert.deepEqual(M.normalizeGaze([2, -3], { mode: 'typing', head: 0.4 }), { x: 1, y: -1, mode: 'typing', head: 0.4 });
+  assert.deepEqual(M.normalizeGaze({ progress: 0 }), { x: -0.85, y: -0.45, mode: 'typing', head: 1 });
+  assert.equal(M.normalizeGaze(null), null); assert.equal(M.normalizeGaze(NaN), null);
+  // live Avatar tracking: cursor, head:0, typing sweep, sleeping yield, and release
+  const av = new M.Avatar(JSON.parse(fs.readFileSync('characters/dragon.json')), { quality: 0.3 });
+  const baseHy = av.headGroup.rotation.y, baseIrisY = av.face.eyes[0].iris.rotation.y;
+  av.look(0.9, -0.6); av.settle();
+  assert.ok(av.face.eyes[0].iris.rotation.y > baseIrisY + 0.2, 'big eyes iris turns right');
+  assert.ok(av.face.eyes[0].iris.rotation.x > 0.1, 'big eyes iris tilts down');
+  assert.ok(av.headGroup.rotation.y > baseHy + 0.15, 'head follows gaze right');
+  assert.ok(av.headGroup.rotation.x > 0.05, 'head pitches down');
+  av.look(0.9, -0.6, { head: 0 }); av.settle();
+  assert.ok(Math.abs(av.headGroup.rotation.y - baseHy) < 1e-4, 'head:0 keeps state head rotation');
+  assert.ok(av.face.eyes[0].iris.rotation.y > 0.25, 'head:0 still steers eyes');
+  av.lookTyping(0); av.settle(); const leftIris = av.face.eyes[0].iris.rotation.y;
+  av.lookTyping(1); av.settle(); const rightIris = av.face.eyes[0].iris.rotation.y;
+  assert.ok(leftIris < -0.2 && rightIris > 0.2, 'lookTyping sweeps eyes left to right');
+  av.setState('sleeping', { instant: true }); av.settle();
+  assert.equal(av.track.w, 0, 'sleeping yields live tracking');
+  av.setState('ready', { instant: true }); av.look(null);
+  for (let i = 0; i < 40; i++) av.update(0.03);
+  assert.ok(av.track.w < 0.01, 'look(null) smoothly releases tracking');
+  av.dispose();
+  // bead eyes & headless body follow
+  const bead = new M.Avatar(M.MOLD, { quality: 0.3 });
+  const baseBx = bead.face.eyes[0].ball.position.x, baseBodyY = bead.body.rotation.y;
+  bead.look(1, 0.5); bead.settle();
+  assert.ok(bead.face.eyes[0].ball.position.x > baseBx + 0.01, 'bead eyes shift right');
+  assert.ok(bead.body.rotation.y > baseBodyY + 0.15, 'headless body follows gaze');
+  bead.dispose();
+}
 if (fs.existsSync('packs')) for (const f of fs.readdirSync('packs')) { const v = M.validatePack(JSON.parse(fs.readFileSync('packs/' + f))); assert.ok(v.ok, f + JSON.stringify(v.errors)); }
 console.log(`ok: ${fs.readdirSync('characters').length} specs valid, ${M.COMBINATIONS.toLocaleString()} combinations, ${seen.size} numbers tested unique, prompt ${M.PROMPT.length} chars`);

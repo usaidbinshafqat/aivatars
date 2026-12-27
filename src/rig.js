@@ -198,7 +198,7 @@ class Face {
       }
       const arc = (sg) => { const w = ew * (e.style === 'big' ? 1 : 1.35), h = Math.max(eh * 0.55, w * 0.55) * sg; return new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-w, -h * 0.5, 0), V(0, h * 1.3, w * 0.35), V(w, -h * 0.5, 0)), 14, (f.line ?? ew * 0.2), 8), inkLine); };
       eye.happy = arc(1); eye.shut = arc(-1);
-      const by = eh * (e.style === 'big' ? 1.55 : 1.9), bw = Math.max(ew * 1.05, 0.05); eye.brow = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-bw, 0, 0), V(0, bw * 0.35, bw * 0.3), V(bw, 0, 0)), 10, Math.max(f.line ?? ew * 0.2, 0.012), 8), f.brow ? new THREE.MeshStandardMaterial({ color: f.brow, roughness: 0.9 }) : inkLine); eye.brow.position.y = by;
+      const by = eh * (e.style === 'big' ? 1.55 : 1.9), bw = Math.max(ew * 1.05, 0.05); eye.brow = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-bw, 0, 0), V(0, bw * 0.35, bw * 0.3), V(bw, 0, 0)), 10, Math.max(f.line ?? ew * 0.2, 0.012), 8), f.brow ? new THREE.MeshStandardMaterial({ color: f.brow, roughness: 0.9 }) : inkLine); eye.by = by; eye.brow.position.y = by;
       g.add(ball, eye.happy, eye.shut, eye.brow); this.group.add(g); this.eyes.push(eye);
     }
     // mouth: a line that opens into a filled shape, always glued to the surface
@@ -217,12 +217,12 @@ class Face {
       const wink = y.s > 0 ? p.wink : 0, open = Math.max(0, p.open * (1 - wink) * (1 - p.blink)), arc = p.open < 0.3 ? 1 : 0, hap = Math.max(p.happy, wink) * (open < 0.35 ? 1 : 0), shut = p.shut * (open < 0.35 ? 1 : 0);
       const line = (o, k) => { o.visible = k > 0.05; o.scale.set(0.6 + 0.4 * k, k, 1); };
       if (y.lid) {
-        const full = hap > 0.5 || shut > 0.5; y.lid.rotation.x = THREE.MathUtils.lerp(1.5, -0.8, clamp(open, 0, 1.15)); y.iris.rotation.set(-p.gy * 0.3, p.gx * 0.34, 0); y.ball.visible = true; y.ball.visible = !full; line(y.happy, hap); line(y.shut, shut);
+        const full = hap > 0.5 || shut > 0.5, gazeLid = p.open > 0.4 ? Math.max(0, -p.gy) * 0.14 : 0; y.lid.rotation.x = THREE.MathUtils.lerp(1.5, -0.8, clamp(open, 0, 1.15)) + gazeLid; y.iris.rotation.set(-p.gy * 0.32, p.gx * 0.38, 0); y.ball.visible = !full; line(y.happy, hap); line(y.shut, shut);
       } else {
-        y.ball.visible = open > 0.06 || !arc; y.ball.scale.set(1 + (1 - Math.min(open, 1)) * 0.12, Math.max(open, 0.08), 1); const w = (this.e.gap ?? 0.3) * 0.05; y.ball.position.set(p.gx * w, p.gy * w, 0);
+        y.ball.visible = open > 0.06 || !arc; y.ball.scale.set(1 + (1 - Math.min(open, 1)) * 0.12, Math.max(open, 0.08), 1); const w = (this.e.gap ?? 0.3) * 0.065; y.ball.position.set(p.gx * w, p.gy * w, 0);
         line(y.happy, hap); line(y.shut, shut);
       }
-      const b = Math.abs(p.brow); y.brow.visible = b > 0.08 || !!this.f.brow; y.brow.rotation.z = -y.s * p.brow * 0.42; y.brow.position.x = 0;
+      const b = Math.abs(p.brow); y.brow.visible = b > 0.08 || !!this.f.brow; y.brow.rotation.z = -y.s * p.brow * 0.42; y.brow.position.set(0, y.by + Math.max(0, p.gy) * 0.015, 0);
     }
     if (!this.line) return;
     const key = [p.mw, p.mc, p.mo, p.mv, p.mk].map((v) => v.toFixed(2)).join(); if (key === this.key) return; this.key = key;

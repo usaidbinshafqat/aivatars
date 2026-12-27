@@ -4,6 +4,7 @@ import { makeMaterial, resolveSurface } from './surfaces.js';
 import { hitFront, v3 } from './sdf.js';
 import { PROPS } from './props.js'; import { findItem } from './items.js';
 import { STATES, EYES, MOUTHS } from './states.js';
+import { normalizeGaze, gazeFromTyping } from './gaze.js';
 
 const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a?.[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) ? merge(a[k], b[k]) : b[k]; return o; };
 
@@ -21,6 +22,7 @@ export function resolveStates(spec) {
 export class Avatar {
   constructor(spec, { quality = 1, transition = 0.8 } = {}) {
     this.transition = transition; this.moves = new Map(); this.spec = spec; this.quality = quality; this.states = resolveStates(spec); this.root = new THREE.Group(); this.time = 0; this.props = new Map(); this.jointMap = new Map(); this.seed = Math.random() * 9;
+    this.track = { active: false, tx: 0, ty: 0, mode: 'cursor', head: 1, w: 0, ex: 0, ey: 0, hx: 0, hy: 0, pulse: 0 };
     const pivot = new THREE.Group(); this.root.add(pivot); this.body = pivot;
     const surf = spec.surface ?? 'vinyl', head = spec.head, paint = spec.paint ?? [], f = spec.face;
     const paintFor = (t) => [...paint.filter((l) => [].concat(l.on ?? 'body').some((o) => o === t || o === 'all')), ...(f?.cheeks && t === (head ? 'head' : 'body') ? this.cheeks(f) : [])];
@@ -117,6 +119,17 @@ export class Avatar {
     if (instant) for (const p of this.props.values()) p.k = p.want;
     return this;
   }
+  // Steers the eyes (and subtly the head) toward a point in [-1, 1] for cursor or typing tracking. null hands control back to the state.
+  look(a, b, opts) {
+    const g = normalizeGaze(a, b, opts), tr = this.track;
+    if (!g) { tr.active = false; return this; }
+    const moved = Math.abs(g.x - tr.tx) > 0.002 || Math.abs(g.y - tr.ty) > 0.002;
+    if (!tr.active && tr.w < 0.01) { tr.ex = this.pose?.gx ?? 0; tr.ey = this.pose?.gy ?? 0; tr.hx = 0; tr.hy = 0; }
+    tr.active = true; tr.tx = g.x; tr.ty = g.y; tr.mode = g.mode; tr.head = g.head;
+    if (g.mode === 'typing' && moved) tr.pulse = Math.min(1, tr.pulse + 0.45);
+    return this;
+  }
+  lookTyping(progress, opts) { return this.look(gazeFromTyping(progress, opts)); }
   // Puts something in the hands and keeps it there across states: an item name, one of the spec's own props, or an item object. Nothing empties them.
   give(item) {
     const d = typeof item === 'string' ? (item === 'none' ? null : this.spec.props?.[item] ?? findItem(item) ?? null) : item ?? null; if (d === (this.held?.d ?? null)) return this; this.held = null;
@@ -166,6 +179,26 @@ export class Avatar {
     D.sq += br * 0.009; if (!still) { const u = (t * 0.27) % 1; if (P.open > 0.4 && u < 0.035) D.blink = S((u / 0.035) * Math.PI); D.hz += S(t * 0.9) * 0.012; D.rz += S(t * 0.8) * 0.01; }
     const age = this.time - this.since; if (!still && age < T) D.sq *= 1 - 0.05 * S((age / T) * Math.PI * 2);
     const now = this.st.motion ?? 'idle'; for (const [mo, k] of this.moves) { const n = clamp(k + (mo === now ? dt : -dt) / T, 0, 1); if (!n && mo !== now) this.moves.delete(mo); else this.moves.set(mo, n); if (!still && n) this.move(mo, D, t, n * n * (3 - 2 * n)); }
+    const tr = this.track, want = tr.active && !this.st.lie ? 1 : 0;
+    if (still) { tr.w = want; tr.pulse = 0; if (want) { tr.ex = tr.hx = tr.tx; tr.ey = tr.hy = tr.ty; } }
+    else {
+      const k = (r) => 1 - Math.exp(-dt * r), typ = tr.mode === 'typing';
+      tr.w += (want - tr.w) * k(want ? 14 : 7); if (tr.w < 0.0005 && !want) tr.w = 0;
+      tr.ex += (tr.tx - tr.ex) * k(typ ? 28 : 18); tr.ey += (tr.ty - tr.ey) * k(typ ? 20 : 18);
+      tr.hx += (tr.tx - tr.hx) * k(typ ? 5.5 : 7.5); tr.hy += (tr.ty - tr.hy) * k(typ ? 5.5 : 7.5);
+      tr.pulse *= Math.exp(-dt * 12);
+    }
+    if (tr.w > 0.001) {
+      const g = tr.w, typ = tr.mode === 'typing';
+      D.gx = THREE.MathUtils.lerp(D.gx, tr.ex, g); D.gy = THREE.MathUtils.lerp(D.gy, tr.ey, g);
+      if (typ) D.open *= 1 - 0.06 * g;
+      const h = g * tr.head;
+      if (h > 0.001) {
+        const yaw = typ ? 0.19 : 0.28, pitch = typ ? 0.14 : 0.18;
+        D.hy = THREE.MathUtils.lerp(D.hy, tr.hx * yaw, h);
+        D.hx = THREE.MathUtils.lerp(D.hx, -tr.hy * pitch, h) + (typ ? tr.pulse * 0.018 * h : 0);
+      }
+    }
     this.zoom = D.zoom; const B = this.body, low = this.frame.low, k = 1 / Math.sqrt(D.sq); B.position.set(D.x, D.y + (this.st.lie ? 0 : low * (1 - D.sq)), D.z); B.rotation.set(D.rx, D.ry, D.rz); B.scale.set(k, D.sq, k);
     this.headGroup?.rotation.set(D.hx, D.hy, D.hz); if (!this.headGroup) { B.rotation.x += D.hx * 0.6; B.rotation.y += D.hy; B.rotation.z += D.hz * 0.6; }
     for (const J of this.jointMap.values()) { const n = J.name, sw = still ? 0 : S(t * 1.8 + J.pivot.x * 3) * rad(J.sway); J.group.rotation.set(P[`j${n}0`] ?? 0, P[`j${n}1`] ?? 0, (P[`j${n}2`] ?? 0) + sw * J.side); J.group.position.set(J.base.x + (P[`m${n}0`] ?? 0), J.base.y + (P[`m${n}1`] ?? 0), J.base.z + (P[`m${n}2`] ?? 0)); }
