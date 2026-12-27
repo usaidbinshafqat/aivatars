@@ -19,4 +19,9 @@ if (on('items')) save('items', await p.evaluate(async () => { // the ready made 
   all.forEach((it, i) => { const make = (x) => new M.Avatar({ name: it.label, surface: it.surface, body: it.parts, states: { ready: { turn: it.rot ?? [0, 0, 0], move: [x, 0, 0], motion: 'none', hands: {} } } }), box = (a) => { a.settle(); a.root.updateMatrixWorld(true); const lo = [9, 9], hi = [-9, -9]; a.root.traverse((o) => { if (!o.geometry) return; const P = o.geometry.attributes.position, m = o.matrixWorld.elements; for (let k = 0; k < P.count; k += 3) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k); [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13]].forEach((v, d) => { lo[d] = Math.min(lo[d], v); hi[d] = Math.max(hi[d], v); }); } }); return [lo, hi]; };
     let a = make(0); const [lo, hi] = box(a); a.dispose(); a = make(-(lo[0] + hi[0]) / 2); a.frame = { ...a.frame, y: (lo[1] + hi[1]) / 2, size: Math.max(hi[0] - lo[0], hi[1] - lo[1]) * 1.12 }; c.getContext('2d').drawImage(M.renderStill(a, 'ready', n), (i % 8) * n, Math.floor(i / 8) * n); a.dispose(); }); return c.toDataURL('image/webp', 0.88);
 }));
+if (on('talk')) save('talk', await p.evaluate(async (specs) => { // three of them mid sentence, for the part about speaking mode
+  const M = await import('/m.js'), c = document.createElement('canvas'), n = 400; c.width = 960; c.height = n;
+  specs.forEach((s, i) => { const a = new M.Avatar({ ...s, states: { ...s.states, talk: { label: 'Talking', hands: { left: 'hip', right: { at: 'hold', offset: [0.04, 0.02, 0.05] } }, mouth: { w: 0.85, c: 1, o: [0.8, 0.5, 0.8][i] }, turn: [0, [10, 0, -10][i], 0] } } }); c.getContext('2d').drawImage(M.renderStill(a, 'talk', n), i * 280, 0); a.dispose(); });
+  return c.toDataURL('image/webp', 0.86);
+}, ['yeti', 'robot', 'axolotl'].map((k) => read(`characters/${k}.json`))));
 await b.close(); srv.close();
