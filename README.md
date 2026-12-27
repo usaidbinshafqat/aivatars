@@ -8,10 +8,12 @@ Give your agent a body. A character is one small JSON file, and any strong model
 
 ## Quick start
 
-It is not on npm yet, so install it from GitHub:
+It is not on npm yet, so install a tagged release from GitHub:
 
 ```sh
-npm install github:usaidbinshafqat/aivatars
+npm install github:usaidbinshafqat/aivatars#v0.1.0
+# or follow 0.1.x updates:
+npm install github:usaidbinshafqat/aivatars#semver:^0.1.0
 ```
 
 ```html
@@ -27,7 +29,7 @@ Your agent only has to set one word:
 document.querySelector('ai-avatar').state = 'working';
 ```
 
-No bundler? Run `npm run build` and use the single file `dist/aivatars.js`.
+No bundler? Download `aivatars.js` (or `player.html` for native views) from [Releases](https://github.com/usaidbinshafqat/aivatars/releases), or run `npm run build` and use `dist/aivatars.js`.
 
 ## What is in the box
 
