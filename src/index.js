@@ -10,5 +10,6 @@ export { SURFACES, PAINTS } from './surfaces.js';
 export { STATES, ANCHORS, LEGS, MOTIONS, EYE_NAMES, MOUTH_NAMES } from './states.js';
 export { PROPS } from './props.js';
 export { ITEMS, findItem, buildItemPrompt, readItem, validateItem } from './items.js';
+export { gazeFromPoint, gazeFromTyping, normalizeGaze, parseGaze } from './gaze.js';
 export { SHAPES } from './sdf.js';
 export { HANDS, FEET } from './rig.js';

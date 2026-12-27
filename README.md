@@ -127,13 +127,41 @@ Working in a chat window instead? `buildCrewPrompt(theme)` puts the whole job in
 
 The native views are thin wrappers around `player.html`, one file that works offline. If you have a device and an hour, trying one of these is the most useful thing you can do here.
 
+## Eye tracking
+
+Aivatars gives you the gaze controls without attaching any window or input listeners, so your app decides how to track the cursor, touch, or text caret on each platform.
+
+Coordinates are normalized to `[-1, 1]` (`x`: viewer's left to right, `y`: down to up). Eyes track quickly and the head follows gently (set `head: 0` for eyes only). Pass `null` to glide back to the state's own gaze; sleeping characters stay asleep.
+
+```js
+import { gazeFromPoint, gazeFromTyping } from 'aivatars';
+
+// Cursor tracking
+window.addEventListener('pointermove', (e) => {
+  avatar.look(gazeFromPoint(e, avatar.getBoundingClientRect()));
+});
+window.addEventListener('pointerleave', () => avatar.look(null));
+
+// Typing tracking (progress 0..1 across the field, or 2D caret point with mode: 'typing')
+input.addEventListener('input', () => {
+  avatar.lookTyping(Math.min(1, (input.selectionStart ?? input.value.length) / 40));
+});
+input.addEventListener('blur', () => avatar.look(null));
+```
+
+- **HTML**: `<ai-avatar gaze="0.5,-0.3">` or `<ai-avatar gaze="typing:0.6">`
+- **React**: `<AiAvatar spec={dragon} gaze={gaze} />` (pass `[x, y]`, `gazeFromPoint(...)`, `gazeFromTyping(p)`, or `null`)
+- **iOS / macOS**: `AvatarView(spec: json, gaze: .cursor(x: x, y: y))` or `.typing(progress)` / `.typing(x: x, y: y)` / `nil`
+- **Android**: `AvatarView(spec = json, gaze = AvatarGaze.cursor(x, y))` or `AvatarGaze.typing(progress)` / `null`
+- **Windows**: `await avatar.LookAsync(x, y)`, `await avatar.LookTypingAsync(progress)`, `await avatar.ClearLookAsync()`
+
 ## The element
 
 | | |
 | --- | --- |
-| Attributes | `src`, `seed`, `state`, `hold`, `transition` (seconds), `paused`, `quality` (0.3 to 1) |
-| Properties | `spec`, `state`, `states`, `hold` (a name or an item) |
-| Methods | `load(spec)`, `snapshot()`, `sheet()`, `turn(radians)` |
+| Attributes | `src`, `seed`, `state`, `hold`, `gaze`, `transition` (seconds), `paused`, `quality` (0.3 to 1) |
+| Properties | `spec`, `state`, `states`, `hold` (a name or an item), `gaze` |
+| Methods | `load(spec)`, `look(x, y, opts?)`, `lookTyping(progress, opts?)`, `snapshot()`, `sheet()`, `turn(radians)` |
 | Events | `ready`, `invalid` |
 
 All avatars on a page share one WebGL context, only the visible ones draw, and `prefers-reduced-motion` gives still poses.

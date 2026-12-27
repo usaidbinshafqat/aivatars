@@ -2,12 +2,22 @@ export type Vec3 = [number, number, number];
 export interface Spec { name: string; about?: string; surface?: string | Record<string, unknown>; body: object[]; head?: { at: Vec3; parts: object[]; surface?: unknown }; arms?: object; legs?: object; face?: object; paint?: object[]; scatter?: object[]; joints?: Record<string, object>; props?: Record<string, object>; states?: Record<string, object>; hold?: string | Item; fit?: object; frame?: object; [key: string]: unknown }
 export interface Problem { path: string; message: string }
 export interface Validation { ok: boolean; errors: Problem[] }
+export type GazeMode = 'cursor' | 'typing';
+export interface GazeTarget { x: number; y: number; mode?: GazeMode; head?: number }
+export interface GazeOptions { mode?: GazeMode; head?: number }
+export interface TypingGazeOptions { y?: number; span?: number; head?: number }
+export type GazeInput = [number, number] | GazeTarget | { progress: number; y?: number; span?: number; head?: number } | string | null;
 export class AvatarElement extends HTMLElement {
   spec: Spec; state: string;
   /** Seconds a change of pose takes. 0.8 by default, 0 jumps straight there. */
   transition: number;
   /** An item name such as "chai", or an item object. null goes back to the character's own, "none" empties the hands. */
   get hold(): string | Item | null; set hold(item: string | Item | null); readonly states: { id: string; label: string }[];
+  /** Live eye/head tracking target in [-1, 1], or null to return to the state's own gaze. */
+  get gaze(): Required<GazeTarget> | null; set gaze(target: GazeInput | undefined);
+  look(x: number, y: number, options?: GazeOptions): void;
+  look(target?: GazeInput, options?: GazeOptions): void;
+  lookTyping(progress: number | null, options?: TypingGazeOptions): void;
   load(spec: Spec): Validation; turn(radians: number): void;
   snapshot(options?: { size?: number; state?: string; background?: string }): Promise<Blob>;
   sheet(options?: { cell?: number; columns?: number; background?: string }): Promise<{ blob: Blob; map: Record<string, { x: number; y: number; w: number; h: number }> }>;
@@ -18,6 +28,10 @@ export function findItem(text: string): Item | undefined;
 export function buildItemPrompt(idea: string): string;
 export function readItem(answer: string | object): Validation & { item?: Item };
 export function validateItem(item: unknown): Validation;
+export function gazeFromPoint(point: { clientX: number; clientY: number } | { x: number; y: number } | [number, number], origin: { left: number; top: number; width: number; height: number } | { x: number; y: number } | [number, number], range?: number | [number, number]): Required<GazeTarget>;
+export function gazeFromTyping(progress: number | null, options?: TypingGazeOptions): Required<GazeTarget> | null;
+export function normalizeGaze(target: GazeInput | number | undefined, yOrOptions?: number | GazeOptions, options?: GazeOptions): Required<GazeTarget> | null;
+export function parseGaze(text: string): Required<GazeTarget> | null;
 export function define(tag?: string): void;
 export function validate(spec: unknown): Validation;
 export function fromSeed(n: number | string): Spec;
