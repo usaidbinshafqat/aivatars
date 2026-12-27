@@ -1,7 +1,8 @@
-// The eight shared states. Hands and feet use named anchors, so one pose fits any body.
+// The nine shared states. Hands and feet use named anchors, so one pose fits any body.
 // A spec can override any field, or add new states with `extends`.
 export const STATES = {
   ready:     { label: 'Ready', hands: { right: 'wave', left: 'rest' }, mouth: 'smile', turn: [0, 6, 2], motion: 'wave' },
+  idle:      { label: 'Idle', hands: { right: 'rest', left: 'rest' }, eyes: 'open', mouth: 'rest', gaze: [0, 0], turn: [0, 0, 0], head: [0, 0, 0], motion: 'idle' },
   thinking:  { label: 'Thinking', hands: { left: 'chin', right: 'hip' }, mouth: 'smirk', gaze: [0.6, 0.7], turn: [0, 10, -5], head: [-6, 10, -6], motion: 'sway' },
   working:   { label: 'Working', hands: { left: 'keys', right: 'keys' }, legs: 'sit', mouth: 'smile', gaze: [0.1, -0.7], turn: [3, 12, 0], head: [9, 4, 0], props: ['laptop'], motion: 'type' },
   needsYou:  { label: 'Needs you', hands: { right: 'up', left: 'belly' }, mouth: 'open', eyes: 'wide', turn: [0, 4, 4], head: [0, 0, 5], props: ['envelope'], motion: 'beckon' },

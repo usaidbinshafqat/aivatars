@@ -37,7 +37,7 @@ No bundler? Download `aivatars.js` (or `player.html` for native views) from [Rel
 
 <img src="docs/cast.jpg" alt="The 15 sample characters">
 
-**8 poses on every character:** `ready` `thinking` `working` `needsYou` `done` `error` `sleeping` `listening`. A character can add its own, and the movement between them is automatic: any pose blends into any other in 0.8 seconds. Set `transition="1.5"` for slower, `"0.3"` for snappier or `"0"` for none.
+**9 poses on every character:** `ready` `idle` `thinking` `working` `needsYou` `done` `error` `sleeping` `listening`. A character can add its own, and the movement between them is automatic: any pose blends into any other in 0.8 seconds. Set `transition="1.5"` for slower, `"0.3"` for snappier or `"0"` for none.
 
 **31 materials**, all worked out by the renderer, so there are no texture files.
 

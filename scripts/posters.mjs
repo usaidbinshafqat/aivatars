@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import http from 'node:http'; import { chromium } from 'playwright-core';
 const want = process.argv[2]?.split(','), on = (n) => !want || want.includes(n), read = (f) => JSON.parse(fs.readFileSync(f)), jobs = [];
 for (const f of fs.readdirSync('characters')) { const id = f.slice(0, -5); if (id[0] !== '_' && on(id)) jobs.push([id, read('characters/' + f), 'own']); }
-for (const f of fs.readdirSync('packs')) { const p = read('packs/' + f); if (on(p.id)) for (const c of p.characters) jobs.push([`${p.id}--${c.id}`, c, Object.keys(c.states).find((k) => p.characters.every((o) => o.states[k]) && !['ready', 'done', 'error', 'working', 'thinking', 'sleeping', 'listening', 'needsYou'].includes(k))]); }
+for (const f of fs.readdirSync('packs')) { const p = read('packs/' + f); if (on(p.id)) for (const c of p.characters) jobs.push([`${p.id}--${c.id}`, c, Object.keys(c.states).find((k) => p.characters.every((o) => o.states[k]) && !['ready', 'idle', 'done', 'error', 'working', 'thinking', 'sleeping', 'listening', 'needsYou'].includes(k))]); }
 const srv = http.createServer((r, s) => { if (r.url === '/') { s.setHeader('content-type', 'text/html'); return s.end('x'); } s.setHeader('content-type', 'text/javascript'); s.end(fs.readFileSync('dist/aivatars.js')); }).listen(0);
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); await p.goto(`http://localhost:${srv.address().port}/`);
 const save = (name, u) => fs.writeFileSync(`site/posters/${name}.webp`, Buffer.from(u.split(',')[1], 'base64'));
