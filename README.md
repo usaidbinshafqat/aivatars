@@ -144,6 +144,10 @@ All avatars on a page share one WebGL context, only the visible ones draw, and `
 - The prompt was tried on Claude Opus, Sonnet and Haiku. Opus and Sonnet did well every time. Haiku's files were valid, but some of its characters were hard to recognise. Other models have not been tried, and reports are welcome.
 - It is version 0.1, so the format may still change.
 
+## Up for grabs
+
+**Speaking mode.** They cannot talk yet. [docs/speaking.md](docs/speaking.md) is a full plan for a mouth that moves on its own and one that follows any voice, written so you can hand it to an AI agent.
+
 ## Build it
 
 ```sh
